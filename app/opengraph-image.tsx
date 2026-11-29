@@ -10,7 +10,7 @@ export const alt = 'Vedhh AI — Arthashastra-grounded strategy and precise Vedi
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
-const HOST = (process.env.NEXT_PUBLIC_SITE_URL || 'https://chanakya-1-1.vedhh-ai.workers.dev').replace(
+const HOST = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.vedhh-ai.workers.dev').replace(
   /^https?:\/\//,
   ''
 )

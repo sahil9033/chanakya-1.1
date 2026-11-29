@@ -7,7 +7,7 @@ import { IconArrowRight } from '../../components/Icons'
 import { LEARN_ARTICLES, getArticle, type LearnBlock } from '../../../lib/learn'
 
 const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || 'https://chanakya-1-1.vedhh-ai.workers.dev'
+  process.env.NEXT_PUBLIC_SITE_URL || 'https://www.vedhh-ai.workers.dev'
 ).replace(/\/$/, '')
 
 export function generateStaticParams() {

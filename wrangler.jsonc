@@ -3,7 +3,7 @@
   // Committed on purpose: the build no longer relies on Wrangler's
   // deploy-time auto-configuration, which failed on this project.
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "chanakya-1-1",
+  "name": "www",
   "main": ".open-next/worker.js",
   "compatibility_date": "2025-03-25",
   // Required: the app has Node.js-runtime API routes (app/api/**) and uses

@@ -34,7 +34,7 @@ export async function GET(req: Request) {
 
   try {
     const res = await fetch(url, {
-      headers: { 'User-Agent': 'VedhhAI/1.0 (https://chanakya-1-1.vedhh-ai.workers.dev)' },
+      headers: { 'User-Agent': 'VedhhAI/1.0 (https://www.vedhh-ai.workers.dev)' },
       signal: AbortSignal.timeout(8000),
     })
     if (!res.ok) {
