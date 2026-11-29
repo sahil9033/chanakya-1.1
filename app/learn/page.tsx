@@ -6,7 +6,7 @@ import { IconArrowRight, IconBolt, IconBook, IconCompass } from '../components/I
 import { LEARN_ARTICLES } from '../../lib/learn'
 
 const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || 'https://vedhh-ai.vercel.app'
+  process.env.NEXT_PUBLIC_SITE_URL || 'https://chanakya-1-1.vedhh-ai.workers.dev'
 ).replace(/\/$/, '')
 
 const OG_IMAGE = {

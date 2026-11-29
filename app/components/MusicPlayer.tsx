@@ -261,7 +261,7 @@ export default function MusicPlayer() {
 
       {/* The audio element is always present while the player is mounted,
           but playback is controlled by the play/pause button. */}
-      <audio ref={audioRef} src="/vedhh.wav" loop preload="auto" />
+      <audio ref={audioRef} src="/vedhh.mp3" loop preload="auto" />
     </div>
   )
 }

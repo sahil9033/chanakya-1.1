@@ -4,7 +4,7 @@ import { AuthProvider } from '../lib/AuthContext'
 import Navbar from './components/Navbar'
 import MusicPlayer from './components/MusicPlayer'
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://vedhh-ai.vercel.app'
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://chanakya-1-1.vedhh-ai.workers.dev'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

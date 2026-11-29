@@ -2,12 +2,15 @@ import { ImageResponse } from 'next/og'
 
 // Rendered on demand as a real 1200×630 PNG, so every shared link gets a
 // crisp, on-brand card instead of a plain text preview.
-export const runtime = 'edge'
+//
+// NOTE: no `runtime = 'edge'` — OpenNext on Cloudflare bundles the app into a
+// single worker and rejects edge-runtime routes unless they're split into a
+// separate function. This route runs on the default (Node) runtime instead.
 export const alt = 'Vedhh AI — Arthashastra-grounded strategy and precise Vedic Kundali'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
-const HOST = (process.env.NEXT_PUBLIC_SITE_URL || 'https://vedhh-ai.vercel.app').replace(
+const HOST = (process.env.NEXT_PUBLIC_SITE_URL || 'https://chanakya-1-1.vedhh-ai.workers.dev').replace(
   /^https?:\/\//,
   ''
 )

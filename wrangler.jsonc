@@ -1,0 +1,19 @@
+{
+  // Cloudflare Workers configuration for the Next.js app (via OpenNext).
+  // Committed on purpose: the build no longer relies on Wrangler's
+  // deploy-time auto-configuration, which failed on this project.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "chanakya-1-1",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2025-03-25",
+  // Required: the app has Node.js-runtime API routes (app/api/**) and uses
+  // the Firebase SDK, which need Node built-ins in workerd.
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true
+  }
+}
