@@ -14,11 +14,10 @@ import { useEffect, useRef } from 'react'
 const ADSTERRA_KEY =
   process.env.NEXT_PUBLIC_ADSTERRA_BANNER_KEY || '0a30bdaca45f8ddd0276b3bade81b615'
 
-// Banner 300×250 loader. Confirm this exact URL from the Adsterra dashboard snippet
-// (Banner unit ID 32556425) — Adsterra rotates serve domains.
+// Banner 300×250 loader (Adsterra unit ID 32556425).
 const ADSTERRA_SRC =
   process.env.NEXT_PUBLIC_ADSTERRA_BANNER_SRC ||
-  'https://www.highperformanceformat.com/0a30bdaca45f8ddd0276b3bade81b615/invoke.js'
+  'https://bauval.org/22/0a30bdaca45f8ddd0276b3bade81b615'
 
 const ENABLED = Boolean(ADSTERRA_KEY && ADSTERRA_SRC)
 
