@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import AdSlot from '../components/AdSlot'
 import Footer from '../components/Footer'
 import Reveal from '../components/Reveal'
 import { IconArrowRight, IconBolt, IconBook, IconCompass } from '../components/Icons'
@@ -136,6 +137,11 @@ export default function LearnIndexPage() {
             </Reveal>
           ))}
         </div>
+      </section>
+
+      {/* Sponsored */}
+      <section className="mx-auto w-full max-w-6xl px-4 pb-4 sm:px-6">
+        <AdSlot />
       </section>
 
       {/* Bridges to the product */}

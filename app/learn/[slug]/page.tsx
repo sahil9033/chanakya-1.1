@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import AdSlot from '../../components/AdSlot'
 import Footer from '../../components/Footer'
 import Reveal from '../../components/Reveal'
 import { IconArrowRight } from '../../components/Icons'
@@ -194,6 +195,9 @@ export default function LearnArticlePage({ params }: { params: { slug: string } 
             </section>
           </Reveal>
         ))}
+
+        {/* Sponsored */}
+        <AdSlot className="mt-12" />
 
         {/* FAQ */}
         <Reveal className="mt-14">
