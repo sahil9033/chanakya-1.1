@@ -229,6 +229,8 @@ function ChatContent() {
 
   const endRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const sidebarRef = useRef<HTMLElement>(null)
+  const sidebarToggleRef = useRef<HTMLButtonElement>(null)
   const hasAutoFired = useRef(false)
   const migratedRef = useRef(false)
   const loadedFromUrlRef = useRef(false)
@@ -239,6 +241,28 @@ function ChatContent() {
       setSidebarOpen(true)
     }
   }, [])
+
+  useEffect(() => {
+    if (sidebarRef.current) sidebarRef.current.inert = !sidebarOpen
+  }, [sidebarOpen])
+
+  useEffect(() => {
+    if (!sidebarOpen || window.innerWidth >= 768) return
+    const frame = requestAnimationFrame(() => {
+      sidebarRef.current?.querySelector<HTMLButtonElement>('button[aria-label="Close sidebar"]')?.focus()
+    })
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      setSidebarOpen(false)
+      sidebarToggleRef.current?.focus()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      cancelAnimationFrame(frame)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [sidebarOpen])
 
   // Live-load this user's consultations from the Realtime Database.
   // On the first snapshot, migrate any sessions kept in the old localStorage key.
@@ -343,6 +367,9 @@ function ChatContent() {
 
   function deleteSession(e: React.MouseEvent, id: string) {
     e.stopPropagation()
+    const sessionTitle = sessions.find((s) => s.id === id)?.title ?? 'this consultation'
+    if (!window.confirm(`Delete "${sessionTitle}"? This cannot be undone.`)) return
+
     setSessions((prev) => prev.filter((s) => s.id !== id))
     if (uid) deleteSessionRemote(uid, id).catch(() => {})
     if (currentSessionId === id) {
@@ -453,14 +480,14 @@ function ChatContent() {
     : sessions
 
   return (
-    <div className="flex h-[calc(100dvh-65px)] w-full overflow-hidden bg-canvas text-ink relative">
+    <div className="relative flex h-[calc(100dvh_-_var(--nav-height))] w-full overflow-hidden bg-canvas text-ink">
       {/* =========================================================================
           MOBILE BACKDROP OVERLAY
          ========================================================================= */}
       {sidebarOpen && (
         <div
           onClick={() => setSidebarOpen(false)}
-          className="fixed inset-0 z-40 bg-ink/40 backdrop-blur-sm md:hidden animate-fade-in"
+          className="fixed inset-x-0 bottom-0 top-[var(--nav-height)] z-[65] bg-ink/40 backdrop-blur-sm md:hidden"
           aria-hidden="true"
         />
       )}
@@ -469,19 +496,21 @@ function ChatContent() {
           LEFT SIDEBAR — search + consultation history only
          ========================================================================= */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex h-full flex-col border-r border-ink-line bg-canvas shadow-2xl transition-transform duration-300 ease-expo md:relative md:inset-auto md:z-20 md:shadow-none md:translate-x-0 ${
+        ref={sidebarRef}
+        aria-label="Consultation history"
+        className={`fixed bottom-0 left-0 top-[var(--nav-height)] z-[70] flex flex-col border-r border-ink-line bg-canvas shadow-2xl transition-transform duration-200 ease-expo md:relative md:inset-auto md:z-20 md:h-full md:shadow-none md:translate-x-0 ${
           sidebarOpen
             ? 'translate-x-0 w-72 sm:w-80 md:w-64 lg:w-72 shrink-0'
             : '-translate-x-full md:w-0 md:overflow-hidden md:border-none'
         }`}
       >
-        <div className="flex h-full flex-col p-3.5">
+        <div className="flex h-full flex-col px-3.5 pt-3.5 pb-[calc(0.875rem_+_env(safe-area-inset-bottom))] md:pb-3.5">
           {/* Header Row: New Consultation CTA + Mobile Close */}
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={startNewChat}
-              className="group flex flex-1 items-center justify-between rounded-2xl border border-ink-line bg-cream/70 px-4 py-2.5 text-xs font-medium text-ink shadow-xs transition-all duration-200 hover:border-accent/40 hover:bg-cream"
+              className="group flex flex-1 items-center gap-2 rounded-2xl border border-ink-line bg-cream/70 px-4 py-2.5 text-xs font-medium text-ink shadow-xs transition-[background-color,border-color] duration-150 ease-out hover:border-accent/40 hover:bg-cream"
             >
               <span className="flex items-center gap-2">
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-ink text-canvas">
@@ -489,14 +518,13 @@ function ChatContent() {
                 </span>
                 <span>New consultation</span>
               </span>
-              <span className="text-[10px] text-ink-faint hidden sm:inline">⌘K</span>
             </button>
 
             <button
               type="button"
               onClick={() => setSidebarOpen(false)}
               aria-label="Close sidebar"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-ink-line bg-canvas text-ink-soft hover:text-ink md:hidden transition-colors"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-ink-line bg-canvas text-ink-soft transition-colors duration-150 hover:text-ink md:hidden"
               title="Close sidebar"
             >
               <IconClose width={16} height={16} />
@@ -505,7 +533,7 @@ function ChatContent() {
 
           {/* Search history */}
           <div className="mt-4">
-            <div className="group flex items-center gap-2 rounded-xl border border-ink-line bg-cream/60 px-3 py-2 transition-colors focus-within:border-accent/40 focus-within:bg-cream">
+            <div className="group flex items-center gap-2 rounded-xl border border-ink-line bg-cream/60 px-3 py-2 transition-colors duration-150 focus-within:border-accent/40 focus-within:bg-cream">
               <IconSearch width={14} height={14} className="shrink-0 text-ink-faint" />
               <input
                 type="text"
@@ -519,7 +547,7 @@ function ChatContent() {
                   type="button"
                   onClick={() => setSearchQuery('')}
                   aria-label="Clear search"
-                  className="shrink-0 text-ink-faint hover:text-ink"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-ink-faint transition-colors duration-150 hover:bg-cream hover:text-ink"
                 >
                   <IconClose width={12} height={12} />
                 </button>
@@ -545,29 +573,32 @@ function ChatContent() {
                   return (
                     <div
                       key={s.id}
-                      onClick={() => loadSession(s)}
-                      className={`group flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs transition-all duration-200 ${
+                      className={`group flex items-center rounded-xl transition-[background-color,border-color,color] duration-150 ${
                         isActive
-                          ? 'bg-accent-tint text-ink font-medium border border-accent/20'
+                          ? 'border border-accent/20 bg-accent-tint text-ink font-medium'
                           : 'text-ink-soft hover:bg-cream/70 hover:text-ink'
                       }`}
                     >
-                      <span className="flex items-center gap-2 truncate">
+                      <button
+                        type="button"
+                        onClick={() => loadSession(s)}
+                        className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+                      >
                         <IconMessageSquare
                           width={13}
                           height={13}
                           className={`shrink-0 ${isActive ? 'text-accent-deep' : 'text-ink-faint'}`}
                         />
                         <span className="truncate">{s.title}</span>
-                      </span>
+                      </button>
                       <button
                         type="button"
                         onClick={(e) => deleteSession(e, s.id)}
                         aria-label={`Delete consultation: ${s.title}`}
-                        className="opacity-0 group-hover:opacity-100 hover:text-accent-deep transition-opacity p-0.5"
+                        className="mr-0.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-ink-faint transition-colors duration-150 hover:bg-accent-tint hover:text-accent-deep focus-visible:bg-accent-tint focus-visible:text-accent-deep"
                         title="Delete session"
                       >
-                        <IconTrash width={12} height={12} />
+                        <IconTrash width={14} height={14} />
                       </button>
                     </div>
                   )
@@ -580,7 +611,7 @@ function ChatContent() {
           <div className="border-t border-ink-line pt-3 text-[11px] text-ink-faint">
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                 NVIDIA NIM
               </span>
               <span className="font-mono text-[10px]">v1.1</span>
@@ -597,11 +628,12 @@ function ChatContent() {
         <div className="flex h-12 shrink-0 items-center justify-between border-b border-ink-line/70 bg-canvas/70 px-3 sm:px-4 backdrop-blur-xl">
           <div className="flex items-center gap-2 min-w-0">
             <button
+              ref={sidebarToggleRef}
               type="button"
               onClick={() => setSidebarOpen((v) => !v)}
               aria-label={sidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
               aria-expanded={sidebarOpen}
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ink-line bg-canvas/60 text-ink-soft hover:text-ink hover:border-accent/40 transition-colors"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-ink-line bg-canvas/60 text-ink-soft transition-colors duration-150 hover:border-accent/40 hover:text-ink sm:h-8 sm:w-8"
               title={sidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
             >
               <IconSidebar width={16} height={16} />
@@ -618,7 +650,7 @@ function ChatContent() {
                 type="button"
                 onClick={startNewChat}
                 aria-label="Start a new consultation"
-                className="inline-flex items-center gap-1 rounded-full border border-ink-line bg-canvas/60 px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs text-ink-soft hover:text-ink hover:border-accent/30 transition-colors"
+                className="inline-flex min-h-10 items-center gap-1 rounded-full border border-ink-line bg-canvas/60 px-3 py-1 text-xs text-ink-soft transition-colors duration-150 hover:border-accent/30 hover:text-ink sm:min-h-0 sm:px-3 sm:py-1.5"
               >
                 <IconPlus width={12} height={12} />
                 <span className="hidden sm:inline">New</span>
@@ -631,52 +663,28 @@ function ChatContent() {
         <div className="flex-1 overflow-y-auto px-3 sm:px-6 py-4 sm:py-6 pb-36 sm:pb-48">
           <div className="mx-auto w-full max-w-3xl">
             {!hasMessages ? (
-              /* Empty State — Chanakya 1.1 boot animation */
+              /* Empty State — static model emblem */
               <div className="py-8 sm:py-20 text-center">
-                {/* Animated model emblem */}
-                <div className="relative mx-auto mb-5 flex h-24 w-24 items-center justify-center sm:h-28 sm:w-28">
-                  {/* Pulsing halos */}
-                  <span
-                    className="absolute inset-0 rounded-full border border-accent/40 animate-ring-pulse"
-                    aria-hidden="true"
-                  />
-                  <span
-                    className="absolute inset-0 rounded-full border border-accent/30 animate-ring-pulse"
-                    style={{ animationDelay: '1.3s' }}
-                    aria-hidden="true"
-                  />
-                  {/* Rotating orbit with a travelling node */}
-                  <span
-                    className="absolute inset-0 rounded-full border border-dashed border-ink-line animate-spin-slow"
-                    aria-hidden="true"
-                  >
-                    <span className="absolute left-1/2 top-0 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent" />
-                  </span>
-                  {/* Core mark */}
-                  <span className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-cream border border-ink-line shadow-xs animate-float-slow sm:h-16 sm:w-16">
-                    <span className="font-serif text-2xl sm:text-3xl font-bold text-accent-deep">चा</span>
-                  </span>
-                </div>
-
-                {/* Model identity + boot status */}
-                <div className="flex items-center justify-center gap-2 text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.16em] text-ink-soft animate-fade-up">
-                  <span className="relative flex h-1.5 w-1.5">
-                    <span className="absolute inline-flex h-full w-full rounded-full bg-accent opacity-75 animate-ping" />
-                    <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
-                  </span>
-                  Chanakya 1.1
-                  <span className="text-ink-faint" aria-hidden="true">·</span>
-                  <span className="inline-flex items-center gap-1" aria-hidden="true">
-                    <span className="h-1 w-1 rounded-full bg-current animate-dot-bounce" style={{ animationDelay: '0ms' }} />
-                    <span className="h-1 w-1 rounded-full bg-current animate-dot-bounce" style={{ animationDelay: '150ms' }} />
-                    <span className="h-1 w-1 rounded-full bg-current animate-dot-bounce" style={{ animationDelay: '300ms' }} />
-                  </span>
-                </div>
-
-                <h1
-                  className="mt-4 font-serif text-2xl sm:text-4xl text-ink font-normal tracking-tight animate-fade-up"
-                  style={{ animationDelay: '80ms' }}
+                <div
+                  aria-hidden="true"
+                  className="relative mx-auto mb-5 flex h-24 w-24 items-center justify-center sm:h-28 sm:w-28"
                 >
+                  <span className="absolute inset-0 rounded-full border border-accent/15" />
+                  <span className="absolute inset-2.5 rounded-full border border-dashed border-ink-line" />
+                  <span className="absolute right-2 top-2 h-2 w-2 rounded-full border-2 border-canvas bg-accent shadow-xs" />
+                  <span className="relative flex h-14 w-14 items-center justify-center rounded-2xl border border-ink-line bg-gradient-to-br from-cream to-accent-tint shadow-soft sm:h-16 sm:w-16">
+                    <span className="font-serif text-2xl font-bold text-accent-deep sm:text-3xl">चा</span>
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[10px] font-medium uppercase tracking-[0.16em] text-ink-soft sm:text-[11px]">
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                  <span>Chanakya 1.1</span>
+                  <span className="text-ink-faint" aria-hidden="true">·</span>
+                  <span>Strategic counsel</span>
+                </div>
+
+                <h1 className="mt-4 font-serif text-2xl font-normal tracking-tight text-ink sm:text-4xl">
                   Consult Acharya Chanakya
                 </h1>
                 <p className="mt-2.5 sm:mt-3 max-w-md mx-auto text-xs sm:text-sm text-ink-soft leading-relaxed px-2">
@@ -691,12 +699,12 @@ function ChatContent() {
                       key={i}
                       type="button"
                       onClick={() => handleSend(prompt)}
-                      className="group flex items-start gap-3 rounded-2xl border border-ink-line bg-canvas p-3.5 sm:p-4 text-xs leading-relaxed text-ink-soft hover:border-accent/40 hover:text-ink hover:shadow-soft transition-all"
+                      className="group flex items-start gap-3 rounded-2xl border border-ink-line bg-canvas p-3.5 text-xs leading-relaxed text-ink-soft transition-[border-color,color,box-shadow] duration-150 ease-out hover:border-accent/40 hover:text-ink hover:shadow-soft sm:p-4"
                     >
                       <IconArrowRight
                         width={14}
                         height={14}
-                        className="mt-0.5 shrink-0 text-accent group-hover:translate-x-0.5 transition-transform"
+                        className="mt-0.5 shrink-0 text-accent transition-transform duration-150 ease-out group-hover:translate-x-0.5"
                       />
                       <span>{prompt}</span>
                     </button>
@@ -711,7 +719,7 @@ function ChatContent() {
                   return (
                     <div
                       key={i}
-                      className={`flex flex-col animate-fade-in ${isUser ? 'items-end' : 'items-start'}`}
+                      className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
                     >
                       <div className="mb-1.5 sm:mb-2 flex items-center gap-2 px-1 text-xs text-ink-faint">
                         {!isUser ? (
@@ -776,7 +784,7 @@ function ChatContent() {
                             <button
                               type="button"
                               onClick={() => copyToClipboard(m.content, i)}
-                              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-ink-line bg-cream px-2.5 py-1 text-[11px] text-ink-soft transition-colors hover:text-ink"
+                              className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-ink-line bg-cream px-2.5 py-1 text-[11px] text-ink-soft transition-colors duration-150 hover:text-ink sm:min-h-0"
                             >
                               {copiedIdx === i ? (
                                 <>
@@ -806,9 +814,9 @@ function ChatContent() {
         {/* =========================================================================
             CLAUDE-STYLE FLOATING COMPOSER AT BOTTOM (Mobile responsive)
            ========================================================================= */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-canvas via-canvas/95 to-transparent p-2.5 sm:p-4 pb-2.5 sm:pb-6 pt-5 sm:pt-10">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[60] bg-gradient-to-t from-canvas via-canvas/95 to-transparent px-2.5 pt-5 pb-[calc(0.625rem_+_env(safe-area-inset-bottom))] sm:px-4 sm:pt-10 sm:pb-[calc(1.5rem_+_env(safe-area-inset-bottom))]">
           <div className="pointer-events-auto mx-auto w-full max-w-3xl">
-            <div className="rounded-2xl sm:rounded-3xl border border-ink-line bg-canvas/80 p-1.5 sm:p-2.5 shadow-soft backdrop-blur-xl transition-all duration-300 focus-within:border-accent/45 focus-within:shadow-glow">
+            <div className="rounded-2xl border border-ink-line bg-canvas/80 p-1.5 shadow-soft backdrop-blur-xl transition-[border-color,box-shadow] duration-200 ease-out focus-within:border-accent/45 focus-within:shadow-glow sm:rounded-3xl sm:p-2.5">
               <div className="flex items-end gap-1.5 sm:gap-2 px-1">
                 <textarea
                   ref={textareaRef}
@@ -821,15 +829,16 @@ function ChatContent() {
                     }
                   }}
                   placeholder="Ask Chanakya anything — statecraft, negotiation…"
+                  aria-label="Message Chanakya"
                   disabled={loading}
                   rows={1}
-                  className="max-h-36 sm:max-h-40 flex-1 resize-none bg-transparent px-2.5 sm:px-3 py-2 text-base leading-normal text-ink placeholder:text-ink-faint focus:outline-none focus:ring-0"
+                  className="max-h-36 flex-1 min-w-0 resize-none bg-transparent px-2.5 py-2 text-base leading-normal text-ink placeholder:text-ink-faint focus:outline-none focus:ring-0 sm:max-h-40 sm:px-3"
                 />
                 <button
                   type="button"
                   onClick={() => handleSend()}
                   disabled={loading || !input.trim()}
-                  className="flex shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 sm:px-5 py-2 sm:py-2.5 text-xs font-medium text-canvas shadow-sm transition-all duration-200 hover:shadow-lift disabled:pointer-events-none disabled:opacity-25 sm:text-sm"
+                  className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-medium text-canvas shadow-sm transition-[background-color,box-shadow,opacity] duration-150 ease-out hover:shadow-lift disabled:pointer-events-none disabled:opacity-25 sm:min-h-0 sm:px-5 sm:py-2.5 sm:text-sm"
                 >
                   <IconSend width={14} height={14} />
                   <span>Ask</span>
@@ -845,7 +854,7 @@ function ChatContent() {
                       value={filter}
                       onChange={(e) => setFilter(e.target.value)}
                       aria-label="Treatise lens"
-                      className="cursor-pointer appearance-none rounded-full border border-ink-line bg-canvas/60 pl-2.5 sm:pl-3 pr-6 sm:pr-7 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium text-ink-soft hover:text-ink hover:border-accent/40 transition-colors focus:outline-none max-w-[130px] sm:max-w-none truncate"
+                      className="max-w-[130px] min-h-10 cursor-pointer appearance-none truncate rounded-full border border-ink-line bg-canvas/60 pl-2.5 pr-6 py-0.5 text-[11px] font-medium text-ink-soft transition-colors duration-150 hover:border-accent/40 hover:text-ink sm:min-h-0 sm:max-w-none sm:pl-3 sm:pr-7 sm:py-1 sm:text-xs"
                     >
                       {TREATISE_LENSES.map((t) => (
                         <option key={t.id} value={t.id}>
@@ -875,7 +884,7 @@ function ChatContent() {
                           onClick={() => setSelectedModel(m.id)}
                           aria-pressed={active}
                           title={m.desc}
-                          className={`rounded-full px-2.5 sm:px-3 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium transition-all duration-200 ${
+                          className={`min-h-10 rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-[background-color,color,box-shadow] duration-150 ease-out sm:min-h-0 sm:px-3 sm:py-1 sm:text-xs ${
                             active
                               ? 'bg-accent text-white shadow-xs'
                               : 'text-ink-soft hover:text-ink'

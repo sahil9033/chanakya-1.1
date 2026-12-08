@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import Footer from './components/Footer'
-import Reveal from './components/Reveal'
+import AdSlot from './components/AdSlot'
 import {
   Chakra,
   IconArrowRight,
@@ -116,9 +116,18 @@ const FRAMEWORKS = [
 ]
 
 const QUICK = [
-  'How do I break a united coalition against me?',
-  'My partner is negotiating behind my back.',
-  'How to win when the odds are 90:10 against me?',
+  {
+    label: 'Break a coalition',
+    prompt: 'How do I break a united coalition against me?',
+  },
+  {
+    label: 'Test a partner',
+    prompt: 'My partner is negotiating behind my back.',
+  },
+  {
+    label: 'Defy the odds',
+    prompt: 'How to win when the odds are 90:10 against me?',
+  },
 ]
 
 function ProtocolSection() {
@@ -144,32 +153,32 @@ function ProtocolSection() {
   }, [])
 
   return (
-    <section className="relative border-y border-ink-line bg-cream py-24">
+    <section className="relative border-y border-ink-line bg-cream py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="max-w-2xl">
-          <Reveal>
+          <div>
             <span className="eyebrow">
               <span className="h-1 w-1 rounded-full bg-accent" />
               The Consultation Protocol
             </span>
-          </Reveal>
-          <Reveal delay={80}>
+          </div>
+          <div>
             <h2 className="mt-4 font-serif text-4xl leading-[1.05] tracking-tight text-ink sm:text-5xl">
               Every counsel follows five decisive movements
             </h2>
-          </Reveal>
-          <Reveal delay={140}>
+          </div>
+          <div>
             <p className="mt-5 text-pretty text-ink-soft">
               No stream-of-consciousness. Each reply is structured like a royal dispatch from the
               court of Pāṭaliputra.
             </p>
-          </Reveal>
+          </div>
         </div>
 
-        <div className="mt-16 grid gap-10 md:grid-cols-[240px_1fr]">
+        <div className="mt-12 grid gap-10 md:mt-16 md:grid-cols-[240px_1fr]">
           {/* Sticky index */}
           <div className="hidden md:block">
-            <div className="sticky top-24 space-y-1">
+            <div className="sticky top-[calc(var(--nav-height)_+_1rem)] space-y-1">
               {PROTOCOL.map((s, i) => (
                 <button
                   key={s.sanskrit}
@@ -177,19 +186,22 @@ function ProtocolSection() {
                   onClick={() =>
                     cardRefs.current[i]?.scrollIntoView({ behavior: 'smooth', block: 'center' })
                   }
-                  className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition-all duration-300 ease-expo ${
-                    active === i ? 'bg-canvas shadow-soft' : 'hover:bg-canvas/60'
+                  aria-current={active === i ? 'step' : undefined}
+                  className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition-[background-color,box-shadow] duration-200 ease-out ${
+                    active === i
+                      ? 'bg-canvas text-ink shadow-soft'
+                      : 'text-ink-soft hover:bg-canvas/60 hover:text-ink'
                   }`}
                 >
                   <span
-                    className={`font-mono text-[11px] tabular-nums transition-colors ${
+                    className={`font-mono text-[11px] tabular-nums transition-colors duration-200 ${
                       active === i ? 'text-accent-deep' : 'text-ink-faint'
                     }`}
                   >
                     {String(i + 1).padStart(2, '0')}
                   </span>
                   <span
-                    className={`text-sm font-medium transition-colors ${
+                    className={`text-sm font-medium transition-colors duration-200 ${
                       active === i ? 'text-ink' : 'text-ink-soft'
                     }`}
                   >
@@ -203,22 +215,22 @@ function ProtocolSection() {
           {/* Cards */}
           <div className="space-y-5">
             {PROTOCOL.map((s, i) => (
-              <Reveal key={s.sanskrit}>
+              <div key={s.sanskrit}>
                 <div
                   ref={(el) => {
                     cardRefs.current[i] = el
                   }}
                   data-idx={i}
-                  className={`spot group relative overflow-hidden rounded-3xl border bg-canvas p-7 transition-all duration-500 ease-expo sm:p-9 ${
+                  className={`spot group relative overflow-hidden rounded-3xl border bg-canvas p-6 transition-[border-color,box-shadow] duration-200 ease-out sm:p-9 ${
                     active === i
-                      ? 'border-accent/35 shadow-lift'
-                      : 'border-ink-line shadow-xs hover:border-ink-line'
+                      ? 'border-accent/35 shadow-soft'
+                      : 'border-ink-line shadow-xs hover:border-accent/25'
                   }`}
                 >
                   <div className="relative flex items-start justify-between gap-4">
                     <div>
                       <div
-                        className={`font-serif text-3xl leading-none transition-colors duration-500 ${
+                        className={`font-serif text-3xl leading-none transition-colors duration-200 ${
                           active === i ? 'text-accent' : 'text-ink-faint'
                         }`}
                       >
@@ -237,12 +249,13 @@ function ProtocolSection() {
                   </p>
 
                   <span
-                    className={`absolute inset-x-0 bottom-0 h-px origin-left bg-gradient-to-r from-accent to-transparent transition-transform duration-700 ease-expo ${
+                    aria-hidden="true"
+                    className={`absolute inset-x-0 bottom-0 h-px origin-left bg-gradient-to-r from-accent to-transparent transition-transform duration-200 ease-out ${
                       active === i ? 'scale-x-100' : 'scale-x-0'
                     }`}
                   />
                 </div>
-              </Reveal>
+              </div>
             ))}
           </div>
         </div>
@@ -264,14 +277,14 @@ export default function HomePage() {
     <div className="relative flex flex-1 flex-col bg-canvas text-ink">
       {/* ---------------- HERO ---------------- */}
       <section className="relative isolate overflow-hidden">
-        <div className="mesh" aria-hidden="true">
+        <div className="mesh opacity-80 dark:opacity-60" aria-hidden="true">
           <span className="mesh-layer mesh-a" />
           <span className="mesh-layer mesh-b" />
           <span className="mesh-layer mesh-c" />
           <span className="mesh-layer mesh-d" />
         </div>
 
-        <div className="relative mx-auto max-w-4xl px-4 pb-20 pt-16 text-center sm:pt-24">
+        <div className="relative mx-auto max-w-4xl px-4 pb-16 pt-12 text-center sm:px-6 sm:pb-20 sm:pt-20 lg:pt-24">
           {/* Logo flower — blurred, glassmorphic, forms behind the text */}
           <div className="pointer-events-none absolute inset-0 flex items-start justify-center pt-6 sm:pt-10" aria-hidden="true">
             <div className="relative flex h-80 w-80 items-center justify-center sm:h-[28rem] sm:w-[28rem]">
@@ -301,102 +314,118 @@ export default function HomePage() {
             </div>
           </div>
 
+          {/* A quiet canvas scrim keeps the editorial text legible over the ambient mesh. */}
+          <div
+            className="pointer-events-none absolute inset-x-0 top-16 bottom-20 bg-[radial-gradient(ellipse_at_center,rgb(var(--canvas)/0.96)_0%,rgb(var(--canvas)/0.82)_48%,transparent_78%)] sm:top-20"
+            aria-hidden="true"
+          />
+
           {/* Content sits above the blurred logo */}
           <div className="relative z-10">
-            <Reveal className="flex justify-center" delay={60}>
+            <div className="flex justify-center">
               <span className="inline-flex items-center gap-2 rounded-full border border-ink-line bg-canvas/70 px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-ink-soft backdrop-blur">
                 <span className="h-1.5 w-1.5 rounded-full bg-accent" />
                 Vedhh AI · Ask Chanakya
               </span>
-            </Reveal>
+            </div>
 
-            <Reveal delay={120}>
-              <h1 className="mt-7 text-balance font-serif text-5xl leading-[1.02] tracking-tightest text-ink sm:text-6xl lg:text-7xl">
+            <div>
+              <h1 className="mt-6 text-balance font-serif text-[2.6rem] leading-[1.04] tracking-tightest text-ink sm:text-6xl sm:leading-[1.02] lg:text-7xl">
                 Strategic counsel,{' '}
                 <em className="italic text-accent-deep">grounded</em> in the Arthashastra
               </h1>
-            </Reveal>
+            </div>
 
-            <Reveal delay={180}>
-              <p className="mx-auto mt-6 max-w-2xl text-pretty text-base leading-relaxed text-ink-soft sm:text-lg">
+            <div>
+              <p className="mx-auto mt-5 max-w-2xl text-pretty text-[15px] leading-7 text-ink-soft sm:mt-6 sm:text-lg">
                 Vedhh AI answers your hardest calls — negotiation, leadership, crisis and alliances —
                 from Kautilya&apos;s Arthashastra and Chāṇakya Nīti. It also computes your precise
                 sidereal Kundali, Lagna to Vimshottari dasha, and interprets only the calculated chart.
               </p>
-            </Reveal>
+            </div>
 
-            <Reveal delay={240}>
-              <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+            <div>
+              <div className="mt-8 flex flex-col items-stretch justify-center gap-3 min-[400px]:flex-row min-[400px]:flex-wrap min-[400px]:items-center">
                 <Link
                   href="/chat"
-                  className="group inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-medium text-canvas shadow-sm transition-all duration-300 hover:shadow-lift"
+                  className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-medium text-canvas shadow-sm transition-[background-color,box-shadow] duration-200 hover:bg-ink/90 hover:shadow-soft"
                 >
                   <IconBolt width={16} height={16} className="text-accent" />
                   Ask Chanakya
                   <IconArrowRight
                     width={16}
                     height={16}
-                    className="transition-transform duration-300 ease-expo group-hover:translate-x-1"
+                    className="transition-transform duration-200 ease-expo group-hover:translate-x-1"
                   />
                 </Link>
                 <Link
                   href="/astrology"
-                  className="inline-flex items-center gap-2 rounded-full border border-ink-line bg-canvas/60 px-6 py-3 text-sm font-medium text-ink backdrop-blur transition-all duration-300 hover:bg-cream hover:shadow-soft"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-ink-line bg-canvas/70 px-6 py-3 text-sm font-medium text-ink backdrop-blur transition-[background-color,border-color,box-shadow] duration-200 hover:border-accent/30 hover:bg-cream hover:shadow-soft"
                 >
                   <IconCompass width={16} height={16} className="text-accent" />
                   Generate your Kundali
                 </Link>
               </div>
-            </Reveal>
+            </div>
           </div>
 
           {/* Ask bar */}
-          <Reveal delay={300}>
+          <div>
             <form
               onSubmit={(e) => {
                 e.preventDefault()
                 submit(quickInput)
               }}
-              className="mx-auto mt-12 max-w-2xl"
+              className="mx-auto mt-10 max-w-2xl"
             >
-              <div className="flex items-center gap-2 rounded-2xl border border-ink-line bg-canvas/80 p-1.5 pl-5 shadow-soft backdrop-blur-xl transition-all duration-300 focus-within:border-accent/45 focus-within:shadow-glow">
-                <Chakra width={18} height={18} className="shrink-0 text-ink-faint" />
+              <div className="flex items-center gap-2 rounded-2xl border border-ink-line bg-canvas/90 p-1.5 pl-3 shadow-soft backdrop-blur-xl transition-[border-color,box-shadow] duration-200 focus-within:border-accent/45 focus-within:shadow-glow sm:pl-5">
+                <Chakra width={18} height={18} className="hidden shrink-0 text-ink-faint sm:block" />
+                <label htmlFor="home-counsel" className="sr-only">
+                  Ask for strategic counsel
+                </label>
                 <input
+                  id="home-counsel"
                   type="text"
                   value={quickInput}
                   onChange={(e) => setQuickInput(e.target.value)}
                   placeholder="Ask for counsel on statecraft, negotiation, or leadership…"
-                  className="min-w-0 flex-1 bg-transparent py-2.5 text-sm text-ink placeholder:text-ink-faint focus:outline-none sm:text-base"
+                  className="min-h-11 min-w-0 flex-1 bg-transparent px-1 py-2.5 text-base text-ink placeholder:text-ink-faint focus:outline-none"
                 />
                 <button
                   type="submit"
-                  className="group inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-ink px-5 py-2.5 text-xs font-medium text-canvas transition-all duration-300 hover:shadow-lift sm:text-sm"
+                  className="group inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 text-xs font-medium text-canvas transition-[background-color,box-shadow] duration-200 hover:bg-ink/90 hover:shadow-soft sm:px-5 sm:text-sm"
                 >
                   Consult
                   <IconArrowRight
                     width={15}
                     height={15}
-                    className="transition-transform duration-300 ease-expo group-hover:translate-x-0.5"
+                    className="transition-transform duration-200 ease-expo group-hover:translate-x-0.5"
                   />
                 </button>
               </div>
             </form>
-          </Reveal>
+          </div>
 
-          <Reveal delay={360}>
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-              {QUICK.map((q) => (
-                <button
-                  key={q}
-                  type="button"
-                  onClick={() => submit(q)}
-                  className="rounded-full border border-ink-line bg-canvas/60 px-3.5 py-1.5 text-xs text-ink-soft transition-all duration-300 hover:border-accent/35 hover:text-ink"
-                >
-                  {q}
-                </button>
-              ))}
+          <div>
+            <div className="mt-6">
+              <p className="text-center text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-faint">
+                Quick prompts
+              </p>
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                {QUICK.map((q) => (
+                  <button
+                    key={q.prompt}
+                    type="button"
+                    onClick={() => submit(q.prompt)}
+                    title={q.prompt}
+                    className="inline-flex min-h-10 items-center rounded-full border border-ink-line bg-canvas/75 px-3.5 py-2 text-xs font-medium text-ink-soft backdrop-blur transition-[background-color,border-color,color] duration-200 hover:border-accent/35 hover:bg-cream hover:text-ink"
+                  >
+                    {q.label}
+                  </button>
+                ))}
+              </div>
             </div>
-          </Reveal>
+          </div>
         </div>
       </section>
 
@@ -418,47 +447,47 @@ export default function HomePage() {
       </section>
 
       {/* ---------------- BENTO: FOUR COUNSELS ---------------- */}
-      <section className="relative py-24">
+      <section className="relative py-20 sm:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="mb-14 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+          <div className="mb-10 flex flex-col justify-between gap-6 sm:mb-14 sm:flex-row sm:items-end">
             <div className="max-w-xl">
-              <Reveal>
+              <div>
                 <span className="eyebrow">
                   <span className="h-1 w-1 rounded-full bg-accent" />
                   The Fourfold Doctrine
                 </span>
-              </Reveal>
-              <Reveal delay={80}>
+              </div>
+              <div>
                 <h2 className="mt-4 font-serif text-4xl leading-[1.05] tracking-tight text-ink sm:text-5xl">
                   Choose your strategic inquiry
                 </h2>
-              </Reveal>
+              </div>
             </div>
-            <Reveal delay={140}>
+            <div>
               <Link
                 href="/chat"
-                className="group inline-flex items-center gap-1.5 text-sm font-medium text-ink-soft transition-colors hover:text-ink"
+                className="group inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-ink-soft transition-colors duration-200 hover:text-ink"
               >
                 Browse all tracks
                 <IconArrowRight
                   width={16}
                   height={16}
-                  className="transition-transform duration-300 ease-expo group-hover:translate-x-1"
+                  className="transition-transform duration-200 ease-expo group-hover:translate-x-1"
                 />
               </Link>
-            </Reveal>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {COUNSELS.map((c, i) => (
-              <Reveal key={c.title} delay={i * 70}>
+            {COUNSELS.map((c) => (
+              <div key={c.title} className="h-full">
                 <Link
                   href={`/chat?prompt=${encodeURIComponent(c.prompt)}`}
-                  className="spot group flex h-full flex-col justify-between rounded-3xl border border-ink-line bg-canvas p-7 transition-all duration-500 ease-expo hover:-translate-y-1 hover:border-accent/30 hover:shadow-lift"
+                  className="spot group flex h-full flex-col justify-between rounded-3xl border border-ink-line bg-canvas p-6 transition-[background-color,border-color,box-shadow] duration-200 ease-out hover:border-accent/30 hover:bg-cream/50 hover:shadow-soft sm:p-7"
                 >
                   <div className="relative">
                     <div className="flex items-center justify-between">
-                      <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-ink-line bg-cream text-ink transition-colors duration-500 group-hover:border-accent/30 group-hover:text-accent-deep">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-ink-line bg-cream text-ink transition-colors duration-200 group-hover:border-accent/30 group-hover:text-accent-deep">
                         <c.Icon width={20} height={20} />
                       </span>
                       <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-ink-faint">
@@ -477,11 +506,11 @@ export default function HomePage() {
                     <IconArrowRight
                       width={16}
                       height={16}
-                      className="transition-transform duration-300 ease-expo group-hover:translate-x-1"
+                      className="transition-transform duration-200 ease-expo group-hover:translate-x-1"
                     />
                   </span>
                 </Link>
-              </Reveal>
+              </div>
             ))}
           </div>
         </div>
@@ -491,26 +520,26 @@ export default function HomePage() {
       <ProtocolSection />
 
       {/* ---------------- FRAMEWORKS ---------------- */}
-      <section className="py-24">
+      <section className="py-20 sm:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="mb-14 max-w-xl">
-            <Reveal>
+          <div className="mb-10 max-w-xl sm:mb-14">
+            <div>
               <span className="eyebrow">
                 <span className="h-1 w-1 rounded-full bg-accent" />
                 Why it holds
               </span>
-            </Reveal>
-            <Reveal delay={80}>
+            </div>
+            <div>
               <h2 className="mt-4 font-serif text-4xl leading-[1.05] tracking-tight text-ink sm:text-5xl">
                 Ancient doctrine, frontier infrastructure
               </h2>
-            </Reveal>
+            </div>
           </div>
 
           <div className="grid gap-4 md:grid-cols-3">
-            {FRAMEWORKS.map((f, i) => (
-              <Reveal key={f.title} delay={i * 80}>
-                <div className="spot group h-full rounded-3xl border border-ink-line bg-canvas p-7 transition-all duration-500 ease-expo hover:-translate-y-1 hover:shadow-lift">
+            {FRAMEWORKS.map((f) => (
+              <div key={f.title} className="h-full">
+                <div className="spot group h-full rounded-3xl border border-ink-line bg-canvas p-6 transition-[background-color,border-color] duration-200 ease-out hover:border-accent/25 hover:bg-cream/50 sm:p-7">
                   <div className="relative flex items-center justify-between">
                     <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent-tint text-accent-deep">
                       <f.Icon width={20} height={20} />
@@ -524,14 +553,14 @@ export default function HomePage() {
                     {f.desc}
                   </p>
                 </div>
-              </Reveal>
+              </div>
             ))}
           </div>
 
           {/* Split highlight */}
-          <Reveal delay={120}>
+          <div>
             <div className="mt-4 grid overflow-hidden rounded-3xl border border-ink-line bg-cream md:grid-cols-2">
-              <div className="p-8 sm:p-10">
+              <div className="p-6 sm:p-10">
                 <h3 className="font-serif text-3xl leading-tight tracking-tight text-ink">
                   The 4 Upāyas, always in order
                 </h3>
@@ -541,13 +570,13 @@ export default function HomePage() {
                 </p>
                 <Link
                   href="/chat?filter=arthashastra"
-                  className="group mt-7 inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-canvas transition-all duration-300 hover:shadow-lift"
+                  className="group mt-7 inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-medium text-canvas transition-[background-color,box-shadow] duration-200 hover:bg-ink/90 hover:shadow-soft"
                 >
                   Ask Chanakya about the Upāyas
                   <IconArrowRight
                     width={16}
                     height={16}
-                    className="transition-transform duration-300 ease-expo group-hover:translate-x-1"
+                    className="transition-transform duration-200 ease-expo group-hover:translate-x-1"
                   />
                 </Link>
               </div>
@@ -560,12 +589,12 @@ export default function HomePage() {
                 ].map((u) => (
                   <div
                     key={u.name}
-                    className="group flex flex-col justify-between bg-canvas p-6 transition-colors duration-500 hover:bg-cream"
+                    className="group flex flex-col justify-between bg-canvas p-5 transition-colors duration-200 hover:bg-cream sm:p-6"
                   >
                     <u.Icon
                       width={22}
                       height={22}
-                      className="text-ink-faint transition-colors duration-500 group-hover:text-accent-deep"
+                      className="text-ink-faint transition-colors duration-200 group-hover:text-accent-deep"
                     />
                     <div className="mt-8">
                       <div className="font-serif text-xl text-ink">{u.name}</div>
@@ -577,13 +606,18 @@ export default function HomePage() {
                 ))}
               </div>
             </div>
-          </Reveal>
+          </div>
         </div>
       </section>
 
+      {/* ---------------- SPONSORED ---------------- */}
+      <section className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 sm:pb-20">
+        <AdSlot />
+      </section>
+
       {/* ---------------- CTA ---------------- */}
-      <section className="px-4 pb-24 sm:px-6">
-        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-ink px-6 py-20 text-center">
+      <section className="px-4 pb-20 sm:px-6 sm:pb-24">
+        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-ink px-5 py-16 text-center sm:px-6 sm:py-20">
           <div className="mesh" aria-hidden="true">
             <span className="mesh-layer mesh-c opacity-60" />
             <span className="mesh-layer mesh-b opacity-40" />
@@ -601,22 +635,22 @@ export default function HomePage() {
               Negotiation, leadership, crisis and alliances — answered with the full weight of the
               Arthashastra.
             </p>
-            <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-8 flex flex-col items-stretch justify-center gap-3 min-[400px]:flex-row min-[400px]:flex-wrap min-[400px]:items-center">
               <Link
                 href="/chat"
-                className="group inline-flex items-center gap-2 rounded-full bg-canvas px-6 py-3 text-sm font-medium text-ink transition-all duration-300 hover:shadow-glow"
+                className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-canvas px-6 py-3 text-sm font-medium text-ink transition-[background-color,box-shadow] duration-200 hover:bg-canvas/90 hover:shadow-glow"
               >
                 <IconBolt width={16} height={16} className="text-accent" />
                 Begin your consultation
                 <IconArrowRight
                   width={16}
                   height={16}
-                  className="transition-transform duration-300 ease-expo group-hover:translate-x-1"
+                  className="transition-transform duration-200 ease-expo group-hover:translate-x-1"
                 />
               </Link>
               <Link
                 href="/about"
-                className="inline-flex items-center gap-2 rounded-full border border-canvas/25 px-6 py-3 text-sm font-medium text-canvas/85 transition-colors duration-300 hover:border-canvas/50 hover:text-canvas"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-canvas/25 px-6 py-3 text-sm font-medium text-canvas/85 transition-colors duration-200 hover:border-canvas/50 hover:text-canvas"
               >
                 About us
               </Link>

@@ -51,13 +51,13 @@ export default function AdSlot({ className = '' }: { className?: string }) {
 
   return (
     <div className={`flex justify-center ${className}`}>
-      <div className="flex w-full max-w-[300px] flex-col items-center">
+      <div className="flex w-full max-w-[min(300px,100%)] flex-col items-center" aria-label="Sponsored advertisement">
         <span className="mb-2 text-[10px] font-medium uppercase tracking-[0.2em] text-ink-faint">
           Sponsored
         </span>
         <div
           ref={hostRef}
-          className="flex h-[250px] w-[300px] items-center justify-center overflow-hidden rounded-2xl border border-ink-line bg-cream/60"
+          className="flex h-[250px] w-full items-center justify-center overflow-hidden rounded-2xl border border-ink-line bg-cream/60"
         />
       </div>
     </div>

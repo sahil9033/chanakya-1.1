@@ -110,10 +110,13 @@ export default function AboutPage() {
       </section>
 
       {/* Founder */}
-      <section className="py-20 sm:py-24">
+      <section
+        id="founder"
+        className="py-20 sm:py-24"
+      >
         <div className="mx-auto max-w-4xl px-4 sm:px-6">
           <Reveal>
-            <div className="spot grid gap-8 rounded-3xl border border-ink-line bg-canvas p-8 shadow-soft sm:p-10 md:grid-cols-[auto_1fr] md:items-center">
+            <div className="spot grid gap-8 rounded-3xl border border-ink-line bg-canvas p-6 shadow-soft sm:p-10 md:grid-cols-[auto_1fr] md:items-center">
               <div className="flex justify-center md:justify-start">
                 <span className="flex h-20 w-20 items-center justify-center rounded-2xl border border-ink-line bg-cream text-ink">
                   <Chakra width={36} height={36} />
@@ -137,14 +140,14 @@ export default function AboutPage() {
                   href="https://www.linkedin.com/in/sahil-dadaso-patil/"
                   target="_blank"
                   rel="noreferrer"
-                  className="group mt-6 inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-canvas transition-all duration-300 hover:shadow-lift"
+                  className="group mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-medium text-canvas transition-[background-color,box-shadow] duration-200 hover:bg-ink/90 hover:shadow-soft"
                 >
                   <IconLinkedIn width={16} height={16} />
                   Connect on LinkedIn
                   <IconArrowRight
                     width={16}
                     height={16}
-                    className="text-accent transition-transform duration-300 ease-expo group-hover:translate-x-1"
+                    className="text-accent transition-transform duration-200 ease-out group-hover:translate-x-1"
                   />
                 </Link>
               </div>
@@ -168,15 +171,15 @@ export default function AboutPage() {
             </h2>
           </Reveal>
 
-          <div className="mt-12 grid gap-4 md:grid-cols-3">
+          <div className="mt-12 grid gap-5 md:grid-cols-3">
             {BUILDS.map((b, i) => (
-              <Reveal key={b.title} delay={i * 70}>
+              <Reveal key={b.title} delay={i * 70} className="h-full">
                 <Link
                   href={b.href}
-                  className="spot group flex h-full flex-col justify-between rounded-3xl border border-ink-line bg-canvas p-7 transition-all duration-500 ease-expo hover:-translate-y-1 hover:border-accent/30 hover:shadow-lift"
+                  className="spot group flex h-full flex-col justify-between rounded-3xl border border-ink-line bg-canvas p-6 transition-[background-color,border-color,box-shadow] duration-200 ease-out hover:border-accent/30 hover:bg-cream/50 hover:shadow-soft sm:p-7"
                 >
                   <div className="relative">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-ink-line bg-cream text-ink transition-colors duration-500 group-hover:border-accent/30 group-hover:text-accent-deep">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-ink-line bg-cream text-ink transition-[border-color,color] duration-200 group-hover:border-accent/30 group-hover:text-accent-deep">
                       <b.Icon width={20} height={20} />
                     </span>
                     <h3 className="mt-6 text-lg font-semibold tracking-tight text-ink">{b.title}</h3>
@@ -189,7 +192,7 @@ export default function AboutPage() {
                     <IconArrowRight
                       width={16}
                       height={16}
-                      className="transition-transform duration-300 ease-expo group-hover:translate-x-1"
+                      className="transition-transform duration-200 ease-out group-hover:translate-x-1"
                     />
                   </span>
                 </Link>

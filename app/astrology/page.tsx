@@ -6,7 +6,6 @@ import Footer from '../components/Footer'
 import SignInGate from '../components/SignInGate'
 import Reveal from '../components/Reveal'
 import {
-  Chakra,
   IconArrowRight,
   IconBolt,
   IconBook,
@@ -156,7 +155,7 @@ function KundaliChart({ chart }: { chart: ChartPayload }) {
             >
               {isCenter ? (
                 <div className="flex flex-col items-center gap-1.5 text-ink-faint">
-                  <Chakra width={26} height={26} className="animate-spin-slow" />
+                  <span className="h-2 w-2 rounded-full border border-accent/40 bg-accent/15" aria-hidden="true" />
                   <span className="text-[10px] font-medium uppercase tracking-[0.2em]">D1 · Rashi</span>
                 </div>
               ) : (
@@ -202,7 +201,7 @@ function renderInline(text: string) {
 function SectionBody({ text }: { text: string }) {
   const lines = text.split('\n')
   return (
-    <div className="space-y-2.5 text-[14px] leading-relaxed text-ink/85">
+    <div className="min-w-0 space-y-2.5 break-words text-[14px] leading-relaxed text-ink/85 [overflow-wrap:anywhere]">
       {lines.map((line, i) => {
         const t = line.trim()
         if (!t) return <div key={i} className="h-0.5" />
@@ -299,12 +298,12 @@ function SectionedInterpretation({ text }: { text: string }) {
         const { Icon, label } = sectionMeta(s.title)
         return (
           <Reveal key={i} delay={(i % 2) * 70} className="h-full">
-            <article className="spot group flex h-full flex-col rounded-3xl border border-ink-line bg-canvas p-5 transition-all duration-500 ease-expo hover:border-accent/25 hover:shadow-soft sm:p-6">
-              <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-ink-line bg-cream text-ink transition-colors duration-500 group-hover:border-accent/30 group-hover:text-accent-deep">
+            <article className="spot group flex h-full min-w-0 flex-col rounded-3xl border border-ink-line bg-canvas p-5 transition-[border-color,box-shadow] duration-150 ease-out hover:border-accent/25 hover:shadow-soft sm:p-6">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-ink-line bg-cream text-ink transition-colors duration-150 ease-out group-hover:border-accent/30 group-hover:text-accent-deep">
                   <Icon width={19} height={19} />
                 </span>
-                <h3 className="font-serif text-xl leading-tight tracking-tight text-ink">
+                <h3 className="min-w-0 break-words font-serif text-xl leading-tight tracking-tight text-ink [overflow-wrap:anywhere]">
                   {label}
                 </h3>
               </div>
@@ -430,41 +429,38 @@ export default function KundaliPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_JSON_LD) }}
       />
       <SignInGate>
-        <main className="flex-1">
-          {/* Header */}
+        <main className="min-w-0 flex-1">
+          {/* Header and birth form */}
           <section className="relative isolate overflow-hidden border-b border-ink-line">
             <div className="mesh" aria-hidden="true">
               <span className="mesh-layer mesh-a" />
               <span className="mesh-layer mesh-c" />
             </div>
-            <div className="relative mx-auto max-w-3xl px-4 py-16 text-center sm:py-20">
-              <Reveal className="flex justify-center">
-                <span className="inline-flex items-center gap-2 rounded-full border border-ink-line bg-canvas/70 px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-ink-soft backdrop-blur">
-                  <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                  Sidereal · Lahiri Ayanamsa
-                </span>
-              </Reveal>
-              <Reveal delay={80}>
-                <h1 className="mt-6 text-balance font-serif text-5xl leading-[1.03] tracking-tightest text-ink sm:text-6xl">
-                  Kundali <em className="italic text-accent-deep">AI</em>
-                </h1>
-              </Reveal>
-              <Reveal delay={140}>
-                <p className="mx-auto mt-5 max-w-xl text-pretty text-base leading-relaxed text-ink-soft">
-                  Deterministic Vedic calculations from your exact birth time and place — then
-                  interpreted with traditional reasoning. No invented positions, no guessing from
-                  your date alone.
-                </p>
-              </Reveal>
-            </div>
-          </section>
+            <div className={`relative mx-auto grid w-full max-w-6xl items-center gap-10 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] py-12 sm:pl-[max(1.5rem,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))] sm:py-16 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16 xl:gap-20 ${chart ? 'lg:py-12' : 'lg:min-h-[580px] lg:py-20'}`}>
+              <div className={`mx-auto max-w-xl text-center ${chart ? 'lg:col-span-2' : 'lg:mx-0 lg:text-left'}`}>
+                <Reveal className={`flex justify-center ${chart ? '' : 'lg:justify-start'}`}>
+                  <span className="inline-flex items-center gap-2 rounded-full border border-ink-line bg-canvas/70 px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-ink-soft backdrop-blur">
+                    <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                    Sidereal · Lahiri Ayanamsa
+                  </span>
+                </Reveal>
+                <Reveal delay={80}>
+                  <h1 className="mt-6 text-balance font-serif text-5xl leading-[1.03] tracking-tightest text-ink sm:text-6xl">
+                    Kundali <em className="italic text-accent-deep">AI</em>
+                  </h1>
+                </Reveal>
+                <Reveal delay={140}>
+                  <p className="mx-auto mt-5 max-w-xl text-pretty text-base leading-relaxed text-ink-soft">
+                    Deterministic Vedic calculations from your exact birth time and place — then
+                    interpreted with traditional reasoning. No invented positions, no guessing from
+                    your date alone.
+                  </p>
+                </Reveal>
+              </div>
 
-          <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
-            {/* Birth form */}
-            {!chart && (
-              <div className="mx-auto max-w-2xl">
-                <Reveal>
-                  <div className="spot rounded-3xl border border-ink-line bg-canvas p-6 shadow-soft sm:p-8">
+              {!chart && (
+                <Reveal delay={180} className="min-w-0">
+                  <div className="spot min-w-0 rounded-3xl border border-ink-line bg-canvas p-5 shadow-soft sm:p-6 lg:p-7">
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <Field label="Date of birth">
                         <input
@@ -494,29 +490,35 @@ export default function KundaliPage() {
                               onBlur={() => setTimeout(() => setShowList(false), 150)}
                               placeholder="e.g. Shirala, Mumbai, London, New York…"
                               autoComplete="off"
-                              className={inputClass}
+                              title={place || undefined}
+                              className={`${inputClass} truncate`}
                             />
                             {showList && place.trim().length >= 1 && (
-                              <div className="absolute z-20 mt-1.5 max-h-64 w-full overflow-auto rounded-2xl border border-ink-line bg-canvas py-1 shadow-lift">
+                              <div className="absolute z-20 mt-1.5 max-h-64 w-full min-w-0 overflow-y-auto overscroll-contain break-words rounded-2xl border border-ink-line bg-canvas py-1 shadow-lift [overflow-wrap:anywhere]">
                                 {placeResults.length === 0 && (
-                                  <div className="px-4 py-2.5 text-sm text-ink-faint">
+                                  <div className="px-4 py-3 text-sm text-ink-faint">
                                     {searching ? 'Searching places…' : 'No matching place — enter coordinates manually.'}
                                   </div>
                                 )}
-                                {placeResults.map((p) => (
-                                  <button
-                                    key={p.id}
-                                    type="button"
-                                    onMouseDown={(e) => e.preventDefault()}
-                                    onClick={() => selectPlace(p)}
-                                    className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left transition hover:bg-cream"
-                                  >
-                                    <span className="text-sm font-medium text-ink">{p.name}</span>
-                                    <span className="truncate text-xs text-ink-faint">
-                                      {[p.region, p.country].filter(Boolean).join(', ')}
-                                    </span>
-                                  </button>
-                                ))}
+                                {placeResults.map((p) => {
+                                  const location = [p.region, p.country].filter(Boolean).join(', ')
+                                  return (
+                                    <button
+                                      key={p.id}
+                                      type="button"
+                                      onMouseDown={(e) => e.preventDefault()}
+                                      onClick={() => selectPlace(p)}
+                                      className="flex min-h-11 w-full min-w-0 items-center justify-between gap-3 px-4 py-3 text-left transition-colors duration-150 hover:bg-cream"
+                                    >
+                                      <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink" title={p.name}>
+                                        {p.name}
+                                      </span>
+                                      <span className="max-w-[45%] shrink-0 truncate text-right text-xs text-ink-faint" title={location}>
+                                        {location}
+                                      </span>
+                                    </button>
+                                  )
+                                })}
                                 {searching && placeResults.length > 0 && (
                                   <div className="border-t border-ink-line px-4 py-2 text-[11px] text-ink-faint">
                                     Searching more places…
@@ -569,7 +571,7 @@ export default function KundaliPage() {
                     </p>
 
                     {error && (
-                      <p className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
+                      <p className="mt-4 break-words rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700 [overflow-wrap:anywhere] dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
                         {error}
                       </p>
                     )}
@@ -578,11 +580,12 @@ export default function KundaliPage() {
                       type="button"
                       onClick={generate}
                       disabled={!canGenerate || loading}
-                      className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-medium text-canvas shadow-sm transition-all duration-300 hover:shadow-lift disabled:cursor-not-allowed disabled:opacity-40"
+                      aria-busy={loading}
+                      className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-medium text-canvas shadow-sm transition-[background-color,box-shadow] duration-150 ease-out hover:bg-ink/90 hover:shadow-soft disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       {loading ? (
                         <>
-                          <span className="h-4 w-4 animate-spin rounded-full border-2 border-canvas/30 border-t-canvas" />
+                          <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-canvas/30 border-t-canvas" aria-hidden="true" />
                           Calculating chart…
                         </>
                       ) : (
@@ -594,212 +597,223 @@ export default function KundaliPage() {
                     </button>
                   </div>
                 </Reveal>
-              </div>
-            )}
+              )}
+            </div>
+          </section>
 
-            {/* Results */}
-            {chart && (
-              <div className="space-y-8">
+          {/* Results */}
+          {chart && (
+            <div className="mx-auto w-full max-w-6xl space-y-8 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pb-[calc(3rem_+_env(safe-area-inset-bottom))] pt-8 sm:pl-[max(1.5rem,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))] sm:pt-10">
+              <header className="flex flex-col gap-4 border-b border-ink-line pb-6 sm:flex-row sm:items-end sm:justify-between">
+                <div className="min-w-0">
+                  <Label>Calculated results</Label>
+                  <h2 className="mt-2 font-serif text-3xl leading-tight tracking-tight text-ink sm:text-4xl">
+                    Your Kundali
+                  </h2>
+                  <p className="mt-2 break-words text-sm text-ink-soft [overflow-wrap:anywhere]">
+                    {chart.birthDetails.dateOfBirth} · {chart.birthDetails.timeOfBirth} · {chart.birthDetails.place}
+                  </p>
+                </div>
                 <button
                   type="button"
                   onClick={() => { setChart(null); setInterpretation('') }}
-                  className="inline-flex items-center gap-1.5 text-sm text-ink-soft transition-colors hover:text-ink"
+                  className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 self-start rounded-full border border-ink-line bg-canvas px-4 py-2.5 text-sm text-ink-soft transition-[color,background-color,border-color] duration-150 ease-out hover:border-accent/40 hover:bg-cream hover:text-ink sm:self-auto"
                 >
                   <IconArrowRight width={14} height={14} className="rotate-180" />
                   New chart
                 </button>
+              </header>
 
-                {/* Ascendant + key facts */}
-                <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-                  <Card>
-                    <Label>Ascendant (Lagna)</Label>
-                    <div className="mt-3 font-serif text-4xl leading-none tracking-tight text-ink">
-                      {chart.lagna.rashi}
-                    </div>
-                    <div className="mt-2 text-xs text-ink-faint">
-                      {chart.lagna.rashiDevanagari} · {degreeString(chart.lagna.degreeInRashi)}
-                    </div>
-                  </Card>
-                  <Card>
-                    <Label>Moon Nakshatra</Label>
-                    <div className="mt-3 font-serif text-3xl leading-none tracking-tight text-ink">
-                      {chart.nakshatra.name}
-                    </div>
-                    <div className="mt-2 text-xs text-ink-faint">
-                      {chart.nakshatra.devanagari} · Pada {chart.nakshatra.pada} · Lord {chart.nakshatra.lord}
-                    </div>
-                  </Card>
-                  <Card>
-                    <Label>Current Dasha</Label>
-                    {chart.dashas.current ? (
-                      <>
-                        <div className="mt-3 font-serif text-3xl leading-none tracking-tight text-ink">
-                          {chart.dashas.current.mahadasha}
-                          <span className="text-ink-faint"> / {chart.dashas.current.antardasha}</span>
-                        </div>
-                        <div className="mt-2 text-xs text-ink-faint">
-                          {chart.dashas.current.remainingMahadashaYears.toFixed(1)} yrs of Mahadasha remain
-                        </div>
-                      </>
-                    ) : (
-                      <div className="mt-3 text-sm text-ink-soft">Beyond the 120-year Vimshottari cycle.</div>
-                    )}
-                  </Card>
-                </div>
-
-                {/* Chart grid + planetary table */}
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
-                  <div className="lg:col-span-2">
-                    <Label>Birth Chart (D1 · North Indian)</Label>
-                    <div className="mt-3">
-                      <KundaliChart chart={chart} />
-                    </div>
-                    <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1.5 text-[11px] text-ink-faint">
-                      {Object.entries(PLANET_ABBR).map(([k, v]) => (
-                        <span key={k}>{v} = {k}</span>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="lg:col-span-3">
-                    <Label>Planetary Positions</Label>
-                    <div className="mt-3 overflow-x-auto rounded-2xl border border-ink-line">
-                      <table className="w-full text-left text-xs">
-                        <thead className="bg-cream text-ink-faint">
-                          <tr className="border-b border-ink-line">
-                            <th className="px-3.5 py-2.5 font-medium">Planet</th>
-                            <th className="px-3.5 py-2.5 font-medium">Rashi</th>
-                            <th className="px-3.5 py-2.5 font-medium">Degree</th>
-                            <th className="px-3.5 py-2.5 font-medium">Nakshatra</th>
-                            <th className="px-3.5 py-2.5 font-medium">House</th>
-                            <th className="px-3.5 py-2.5 font-medium">Dignity</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {chart.planets.map((p) => (
-                            <tr key={p.key} className="border-b border-ink-line/60 last:border-0">
-                              <td className="px-3.5 py-2.5 font-medium text-ink">
-                                {p.key}
-                                {p.retrograde && <span className="ml-1 text-accent-deep" title="Retrograde">℞</span>}
-                                {p.combust && <span className="ml-1 text-ink-faint" title="Combust">☼</span>}
-                              </td>
-                              <td className="px-3.5 py-2.5 text-ink-soft">{p.rashi}</td>
-                              <td className="px-3.5 py-2.5 font-mono text-ink-soft">{degreeString(p.degreeInRashi)}</td>
-                              <td className="px-3.5 py-2.5 text-ink-soft">{p.nakshatra} P{p.pada}</td>
-                              <td className="px-3.5 py-2.5 text-ink-soft">{p.house}</td>
-                              <td className="px-3.5 py-2.5">
-                                <span className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${dignityClass(p.dignity)}`}>
-                                  {p.dignity}
-                                </span>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Yogas + Transits */}
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                  <Card>
-                    <Label>Yogas Formed</Label>
-                    <div className="mt-4 space-y-2.5">
-                      {chart.yogas.length === 0 && (
-                        <p className="text-sm text-ink-faint">No major yogas detected in this chart.</p>
-                      )}
-                      {chart.yogas.map((y) => (
-                        <div key={y.name} className="rounded-2xl border border-ink-line bg-cream p-3.5">
-                          <div className="flex items-center justify-between gap-3">
-                            <span className="font-medium text-ink">{y.name}</span>
-                            <span className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${strengthClass(y.strength)}`}>
-                              {y.strength}
-                            </span>
-                          </div>
-                          <p className="mt-1.5 text-xs leading-relaxed text-ink-soft">{y.description}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </Card>
-                  <Card>
-                    <Label>Slow Transits Now</Label>
-                    <div className="mt-4 space-y-2">
-                      {chart.transits.houses.map((t) => (
-                        <div key={t.planet} className="flex items-center justify-between rounded-xl border border-ink-line bg-cream px-3.5 py-2.5 text-sm">
-                          <span className="font-medium text-ink">{t.planet}</span>
-                          <span className="text-ink-soft">
-                            {t.rashi} <span className="text-ink-faint">· House {t.house}</span>
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </Card>
-                </div>
-
-                {/* Dasha timeline */}
+              {/* Ascendant + key facts */}
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
                 <Card>
-                  <Label>Upcoming Dasha Timeline</Label>
-                  <div className="mt-4 overflow-x-auto">
-                    <table className="w-full text-left text-xs">
+                  <Label>Ascendant (Lagna)</Label>
+                  <div className="mt-3 break-words font-serif text-4xl leading-none tracking-tight text-ink [overflow-wrap:anywhere]">
+                    {chart.lagna.rashi}
+                  </div>
+                  <div className="mt-2 break-words text-xs text-ink-faint [overflow-wrap:anywhere]">
+                    {chart.lagna.rashiDevanagari} · {degreeString(chart.lagna.degreeInRashi)}
+                  </div>
+                </Card>
+                <Card>
+                  <Label>Moon Nakshatra</Label>
+                  <div className="mt-3 break-words font-serif text-3xl leading-none tracking-tight text-ink [overflow-wrap:anywhere]">
+                    {chart.nakshatra.name}
+                  </div>
+                  <div className="mt-2 break-words text-xs text-ink-faint [overflow-wrap:anywhere]">
+                    {chart.nakshatra.devanagari} · Pada {chart.nakshatra.pada} · Lord {chart.nakshatra.lord}
+                  </div>
+                </Card>
+                <Card>
+                  <Label>Current Dasha</Label>
+                  {chart.dashas.current ? (
+                    <>
+                      <div className="mt-3 break-words font-serif text-3xl leading-none tracking-tight text-ink [overflow-wrap:anywhere]">
+                        {chart.dashas.current.mahadasha}
+                        <span className="text-ink-faint"> / {chart.dashas.current.antardasha}</span>
+                      </div>
+                      <div className="mt-2 break-words text-xs text-ink-faint [overflow-wrap:anywhere]">
+                        {chart.dashas.current.remainingMahadashaYears.toFixed(1)} yrs of Mahadasha remain
+                      </div>
+                    </>
+                  ) : (
+                    <div className="mt-3 text-sm text-ink-soft">Beyond the 120-year Vimshottari cycle.</div>
+                  )}
+                </Card>
+              </div>
+
+              {/* Chart grid + planetary table */}
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
+                <div className="min-w-0 lg:col-span-2">
+                  <Label>Birth Chart (D1 · North Indian)</Label>
+                  <div className="mt-3">
+                    <KundaliChart chart={chart} />
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1.5 text-[11px] text-ink-faint">
+                    {Object.entries(PLANET_ABBR).map(([k, v]) => (
+                      <span key={k}>{v} = {k}</span>
+                    ))}
+                  </div>
+                </div>
+                <div className="min-w-0 lg:col-span-3">
+                  <Label>Planetary Positions</Label>
+                  <div className="mt-3 max-w-full overflow-x-auto overscroll-contain rounded-2xl border border-ink-line">
+                    <table className="w-full min-w-[640px] text-left text-xs">
                       <thead className="bg-cream text-ink-faint">
                         <tr className="border-b border-ink-line">
-                          <th className="px-3.5 py-2.5 font-medium">Mahadasha</th>
-                          <th className="px-3.5 py-2.5 font-medium">Antardasha</th>
-                          <th className="px-3.5 py-2.5 font-medium">Start</th>
-                          <th className="px-3.5 py-2.5 font-medium">End</th>
+                          <th className="whitespace-nowrap px-3.5 py-2.5 font-medium">Planet</th>
+                          <th className="whitespace-nowrap px-3.5 py-2.5 font-medium">Rashi</th>
+                          <th className="whitespace-nowrap px-3.5 py-2.5 font-medium">Degree</th>
+                          <th className="whitespace-nowrap px-3.5 py-2.5 font-medium">Nakshatra</th>
+                          <th className="whitespace-nowrap px-3.5 py-2.5 font-medium">House</th>
+                          <th className="whitespace-nowrap px-3.5 py-2.5 font-medium">Dignity</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {chart.dashas.upcoming.slice(0, 12).map((d, i) => (
-                          <tr key={i} className="border-b border-ink-line/60 last:border-0">
-                            <td className="px-3.5 py-2.5 font-medium text-ink">{d.mahadasha}</td>
-                            <td className="px-3.5 py-2.5 text-ink-soft">{d.antardasha}</td>
-                            <td className="px-3.5 py-2.5 font-mono text-ink-faint">{d.start.slice(0, 10)}</td>
-                            <td className="px-3.5 py-2.5 font-mono text-ink-faint">{d.end.slice(0, 10)}</td>
+                        {chart.planets.map((p) => (
+                          <tr key={p.key} className="border-b border-ink-line/60 last:border-0">
+                            <td className="whitespace-nowrap px-3.5 py-2.5 font-medium text-ink">
+                              {p.key}
+                              {p.retrograde && <span className="ml-1 text-accent-deep" title="Retrograde">℞</span>}
+                              {p.combust && <span className="ml-1 text-ink-faint" title="Combust">☼</span>}
+                            </td>
+                            <td className="whitespace-nowrap px-3.5 py-2.5 text-ink-soft">{p.rashi}</td>
+                            <td className="whitespace-nowrap px-3.5 py-2.5 font-mono text-ink-soft">{degreeString(p.degreeInRashi)}</td>
+                            <td className="whitespace-nowrap px-3.5 py-2.5 text-ink-soft">{p.nakshatra} P{p.pada}</td>
+                            <td className="whitespace-nowrap px-3.5 py-2.5 text-ink-soft">{p.house}</td>
+                            <td className="whitespace-nowrap px-3.5 py-2.5">
+                              <span className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${dignityClass(p.dignity)}`}>
+                                {p.dignity}
+                              </span>
+                            </td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
                   </div>
-                </Card>
+                </div>
+              </div>
 
-                {/* AI Interpretation */}
+              {/* Yogas + Transits */}
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                 <Card>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <Label>AI Interpretation</Label>
-                    <span className="text-[11px] text-ink-faint">
-                      Ayanamsa {chart.ayanamsa.toFixed(2)}° · Lahiri · {chart.birthDetails.place}
-                    </span>
-                  </div>
-                  {nimError && (
-                    <p className="mt-4 rounded-xl border border-accent/25 bg-accent-tint px-3.5 py-2.5 text-xs leading-relaxed text-accent-deep">
-                      AI interpretation is unavailable right now ({nimError}). The calculated chart
-                      above is still valid — you can retry the interpretation later.
-                    </p>
-                  )}
-                  <div className="mt-5">
-                    {interpretation ? (
-                      <SectionedInterpretation text={interpretation} />
-                    ) : !nimError ? (
-                      <div className="flex items-center gap-2 text-sm text-ink-soft">
-                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-ink-line border-t-accent" />
-                        Consulting the treatises…
+                  <Label>Yogas Formed</Label>
+                  <div className="mt-4 space-y-2.5">
+                    {chart.yogas.length === 0 && (
+                      <p className="text-sm text-ink-faint">No major yogas detected in this chart.</p>
+                    )}
+                    {chart.yogas.map((y) => (
+                      <div key={y.name} className="min-w-0 rounded-2xl border border-ink-line bg-cream p-3.5">
+                        <div className="flex items-start justify-between gap-3">
+                          <span className="min-w-0 break-words font-medium text-ink [overflow-wrap:anywhere]">{y.name}</span>
+                          <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium ${strengthClass(y.strength)}`}>
+                            {y.strength}
+                          </span>
+                        </div>
+                        <p className="mt-1.5 break-words text-xs leading-relaxed text-ink-soft [overflow-wrap:anywhere]">{y.description}</p>
                       </div>
-                    ) : null}
+                    ))}
                   </div>
-                  <p className="mt-6 border-t border-ink-line pt-4 text-[11px] leading-relaxed text-ink-faint">
-                    Traditional astrological interpretation — not medical, financial, or legal advice.
-                    Predictions are tendencies based on the calculated chart, not guarantees.
-                  </p>
+                </Card>
+                <Card>
+                  <Label>Slow Transits Now</Label>
+                  <div className="mt-4 space-y-2">
+                    {chart.transits.houses.map((t) => (
+                      <div key={t.planet} className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-ink-line bg-cream px-3.5 py-2.5 text-sm">
+                        <span className="min-w-0 break-words font-medium text-ink [overflow-wrap:anywhere]">{t.planet}</span>
+                        <span className="min-w-0 break-words text-right text-ink-soft [overflow-wrap:anywhere]">
+                          {t.rashi} <span className="text-ink-faint">· House {t.house}</span>
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 </Card>
               </div>
-            )}
-          </div>
+
+              {/* Dasha timeline */}
+              <Card>
+                <Label>Upcoming Dasha Timeline</Label>
+                <div className="mt-4 max-w-full overflow-x-auto overscroll-contain">
+                  <table className="w-full min-w-[560px] text-left text-xs">
+                    <thead className="bg-cream text-ink-faint">
+                      <tr className="border-b border-ink-line">
+                        <th className="whitespace-nowrap px-3.5 py-2.5 font-medium">Mahadasha</th>
+                        <th className="whitespace-nowrap px-3.5 py-2.5 font-medium">Antardasha</th>
+                        <th className="whitespace-nowrap px-3.5 py-2.5 font-medium">Start</th>
+                        <th className="whitespace-nowrap px-3.5 py-2.5 font-medium">End</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {chart.dashas.upcoming.slice(0, 12).map((d, i) => (
+                        <tr key={i} className="border-b border-ink-line/60 last:border-0">
+                          <td className="whitespace-nowrap px-3.5 py-2.5 font-medium text-ink">{d.mahadasha}</td>
+                          <td className="whitespace-nowrap px-3.5 py-2.5 text-ink-soft">{d.antardasha}</td>
+                          <td className="whitespace-nowrap px-3.5 py-2.5 font-mono text-ink-faint">{d.start.slice(0, 10)}</td>
+                          <td className="whitespace-nowrap px-3.5 py-2.5 font-mono text-ink-faint">{d.end.slice(0, 10)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </Card>
+
+              {/* AI Interpretation */}
+              <Card>
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                  <Label>AI Interpretation</Label>
+                  <span className="min-w-0 max-w-full break-words text-[11px] text-ink-faint [overflow-wrap:anywhere] sm:text-right">
+                    Ayanamsa {chart.ayanamsa.toFixed(2)}° · Lahiri · {chart.birthDetails.place}
+                  </span>
+                </div>
+                {nimError && (
+                  <p className="mt-4 break-words rounded-xl border border-accent/25 bg-accent-tint px-3.5 py-2.5 text-xs leading-relaxed text-accent-deep [overflow-wrap:anywhere]">
+                    AI interpretation is unavailable right now ({nimError}). The calculated chart
+                    above is still valid — you can retry the interpretation later.
+                  </p>
+                )}
+                <div className="mt-5 min-w-0">
+                  {interpretation ? (
+                    <SectionedInterpretation text={interpretation} />
+                  ) : !nimError ? (
+                    <div className="flex items-center gap-2 text-sm text-ink-soft" role="status">
+                      <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-ink-line border-t-accent" aria-hidden="true" />
+                      Consulting the treatises…
+                    </div>
+                  ) : null}
+                </div>
+                <p className="mt-6 border-t border-ink-line pt-4 text-[11px] leading-relaxed text-ink-faint">
+                  Traditional astrological interpretation — not medical, financial, or legal advice.
+                  Predictions are tendencies based on the calculated chart, not guarantees.
+                </p>
+              </Card>
+            </div>
+          )}
         </main>
       </SignInGate>
 
       {/* Crawlable FAQ — always rendered, even before sign-in */}
       <section className="border-t border-ink-line bg-cream">
-        <div className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6">
+        <div className="mx-auto w-full max-w-3xl pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] py-16 sm:pl-[max(1.5rem,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))]">
           <Reveal>
             <h2 className="font-serif text-3xl leading-tight tracking-tight text-ink sm:text-4xl">
               Kundali AI — frequently asked questions
@@ -829,21 +843,21 @@ export default function KundaliPage() {
               Want the theory first? Read{' '}
               <Link
                 href="/learn/lahiri-ayanamsa"
-                className="font-medium text-accent-deep underline-offset-4 hover:underline"
+                className="inline-flex min-h-11 max-w-full items-center font-medium text-accent-deep underline-offset-4 hover:underline"
               >
                 what the Lahiri ayanamsa is
               </Link>{' '}
               and{' '}
               <Link
                 href="/learn/vimshottari-dasha"
-                className="font-medium text-accent-deep underline-offset-4 hover:underline"
+                className="inline-flex min-h-11 max-w-full items-center font-medium text-accent-deep underline-offset-4 hover:underline"
               >
                 how Vimshottari dasha works
               </Link>
               , or the full guide on{' '}
               <Link
                 href="/learn/read-your-kundali"
-                className="font-medium text-accent-deep underline-offset-4 hover:underline"
+                className="inline-flex min-h-11 max-w-full items-center font-medium text-accent-deep underline-offset-4 hover:underline"
               >
                 how to read your Kundali
               </Link>
@@ -859,12 +873,12 @@ export default function KundaliPage() {
 }
 
 const inputClass =
-  'w-full rounded-xl border border-ink-line bg-canvas px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-ink-faint focus:border-accent/60 focus:ring-4 focus:ring-accent/10'
+  'min-h-12 w-full min-w-0 rounded-xl border border-ink-line bg-canvas px-4 py-3 text-sm text-ink outline-none transition-[border-color,box-shadow] duration-150 ease-out placeholder:text-ink-faint focus:border-accent/60 focus:ring-4 focus:ring-accent/10'
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <label className="block">
-      <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-faint">{label}</span>
+    <label className="block min-w-0">
+      <span className="mb-2 block break-words text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-faint">{label}</span>
       {children}
     </label>
   )
@@ -872,14 +886,14 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 function Card({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`rounded-3xl border border-ink-line bg-canvas p-6 shadow-soft ${className}`}>
+    <div className={`min-w-0 rounded-3xl border border-ink-line bg-canvas p-5 shadow-soft sm:p-6 ${className}`}>
       {children}
     </div>
   )
 }
 
 function Label({ children }: { children: React.ReactNode }) {
-  return <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent-deep">{children}</div>
+  return <div className="break-words text-[11px] font-semibold uppercase tracking-[0.16em] text-accent-deep [overflow-wrap:anywhere]">{children}</div>
 }
 
 function dignityClass(d: string) {

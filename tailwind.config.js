@@ -1,6 +1,9 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: 'class',
+  future: {
+    hoverOnlyWhenSupported: true,
+  },
   content: [
     './pages/**/*.{js,ts,jsx,tsx,mdx}',
     './components/**/*.{js,ts,jsx,tsx,mdx}',
@@ -102,8 +105,8 @@ module.exports = {
         },
       },
       animation: {
-        'fade-up': 'fade-up 0.7s cubic-bezier(0.16,1,0.3,1) both',
-        'fade-in': 'fade-in 0.6s ease both',
+        'fade-up': 'fade-up 0.32s cubic-bezier(0.16,1,0.3,1) both',
+        'fade-in': 'fade-in 0.18s ease both',
         marquee: 'marquee 46s linear infinite',
         'drift-a': 'drift-a 26s ease-in-out infinite',
         'drift-b': 'drift-b 32s ease-in-out infinite',
@@ -116,7 +119,7 @@ module.exports = {
         'aurora-breathe': 'aurora-breathe 14s ease-in-out infinite',
         'aurora-breathe-rev': 'aurora-breathe-rev 18s ease-in-out infinite',
         'gradient-pan': 'gradient-pan 16s ease infinite',
-        'slide-up': 'slide-up 0.5s cubic-bezier(0.16,1,0.3,1) both',
+        'slide-up': 'slide-up 0.28s cubic-bezier(0.16,1,0.3,1) both',
         'logo-grow': 'logo-grow 10s ease-in-out infinite',
       },
     },

@@ -21,6 +21,10 @@ export default function MusicPlayer() {
   const [playing, setPlaying] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
 
+  useEffect(() => {
+    if (window.matchMedia('(max-width: 639px)').matches) setCollapsed(true)
+  }, [])
+
   // Position state — default to bottom-right, lifted above the chat composer.
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null)
   const dragState = useRef<{ dx: number; dy: number; dragging: boolean }>({
@@ -29,41 +33,32 @@ export default function MusicPlayer() {
     dragging: false,
   })
 
-  // Load saved position (or default) on mount.
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY)
-      if (saved) {
-        const p = JSON.parse(saved) as { x: number; y: number }
-        if (typeof p.x === 'number' && typeof p.y === 'number') {
-          setPos(p)
-          return
-        }
-      }
-    } catch {
-      /* ignore */
-    }
-    // Default: bottom-right, lifted on chat pages.
-    const onChat = pathname?.startsWith('/chat') ?? false
-    setPos({
-      x: window.innerWidth - 220,
-      y: window.innerHeight - (onChat ? 150 : 70),
-    })
-  }, [pathname])
-
-  // Clamp position into the viewport.
   const clamp = useCallback((x: number, y: number) => {
     if (typeof window === 'undefined') return { x, y }
-    const w = boxRef.current?.offsetWidth ?? 200
-    const h = boxRef.current?.offsetHeight ?? 56
+    const width = boxRef.current?.offsetWidth ?? 220
+    const height = boxRef.current?.offsetHeight ?? 56
     return {
-      x: Math.max(8, Math.min(x, window.innerWidth - w - 8)),
-      y: Math.max(8, Math.min(y, window.innerHeight - h - 8)),
+      x: Math.max(8, Math.min(x, window.innerWidth - width - 8)),
+      y: Math.max(72, Math.min(y, window.innerHeight - height - 8)),
     }
   }, [])
 
-  // Persist position.
+  // Load a remembered position; otherwise the default placement is CSS-driven
+  // so it can respect device safe areas.
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY)
+      if (saved) {
+        const parsed = JSON.parse(saved) as { x: number; y: number }
+        if (Number.isFinite(parsed.x) && Number.isFinite(parsed.y)) {
+          setPos(clamp(parsed.x, parsed.y))
+        }
+      }
+    } catch {
+      /* ignore invalid or unavailable storage */
+    }
+  }, [clamp])
+
   useEffect(() => {
     if (!pos) return
     try {
@@ -72,6 +67,19 @@ export default function MusicPlayer() {
       /* ignore */
     }
   }, [pos])
+
+  useEffect(() => {
+    if (!pos) return
+    const onResize = () =>
+      setPos((current) => {
+        if (!current) return current
+        const next = clamp(current.x, current.y)
+        return next.x === current.x && next.y === current.y ? current : next
+      })
+    onResize()
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [clamp, collapsed, pos])
 
   // Start playback on the first user interaction (autoplay policy workaround).
   useEffect(() => {
@@ -160,25 +168,33 @@ export default function MusicPlayer() {
       dy: e.clientY - rect.top,
       dragging: true,
     }
-    ;(e.target as HTMLElement).setPointerCapture(e.pointerId)
+    ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
   }
 
   const onPointerMove = (e: React.PointerEvent) => {
     if (!dragState.current.dragging) return
+    const box = boxRef.current
+    if (!box) return
     const { x, y } = clamp(e.clientX - dragState.current.dx, e.clientY - dragState.current.dy)
-    setPos({ x, y })
+    box.style.left = `${x}px`
+    box.style.top = `${y}px`
+    box.style.right = 'auto'
+    box.style.bottom = 'auto'
   }
 
   const onPointerUp = (e: React.PointerEvent) => {
+    if (!dragState.current.dragging) return
     dragState.current.dragging = false
+    const rect = boxRef.current?.getBoundingClientRect()
+    if (rect) setPos({ x: rect.left, y: rect.top })
     try {
-      ;(e.target as HTMLElement).releasePointerCapture(e.pointerId)
+      ;(e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId)
     } catch {
       /* ignore */
     }
   }
 
-  if (!pos) return null
+  const onChat = pathname?.startsWith('/chat') ?? false
 
   return (
     <div
@@ -187,33 +203,40 @@ export default function MusicPlayer() {
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
-      style={{ left: pos.x, top: pos.y, touchAction: 'none' }}
-      className="fixed z-50 select-none"
+      style={pos ? { left: pos.x, top: pos.y } : undefined}
+      className={`fixed z-50 touch-none select-none ${
+        pos
+          ? ''
+          : collapsed
+            ? 'bottom-[calc(1rem_+_env(safe-area-inset-bottom))] right-[calc(1rem_+_env(safe-area-inset-right))] max-sm:bottom-auto max-sm:top-[calc(var(--nav-height)_+_0.25rem)]'
+            : onChat
+              ? 'bottom-[calc(10rem_+_env(safe-area-inset-bottom))] right-[calc(1rem_+_env(safe-area-inset-right))]'
+              : 'bottom-[calc(1rem_+_env(safe-area-inset-bottom))] right-[calc(1rem_+_env(safe-area-inset-right))]'
+      }`}
     >
       {collapsed ? (
-        // Collapsed: a small floating music icon that expands on click.
         <button
           type="button"
           onClick={expand}
-          aria-label="Show vedhh player"
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-ink-line bg-canvas/90 text-accent shadow-soft backdrop-blur-xl transition-transform duration-300 ease-expo hover:scale-105"
+          aria-label="Expand music player"
+          className="music-player flex h-11 w-11 items-center justify-center rounded-full border border-ink-line bg-canvas/90 text-accent shadow-soft backdrop-blur-xl transition-transform duration-150 ease-out hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
         >
           <IconMusic width={18} height={18} />
         </button>
       ) : (
-        <div className="spot pointer-events-auto flex items-center gap-2.5 rounded-full border border-ink-line bg-canvas/90 px-2 py-2 pr-3 shadow-soft backdrop-blur-xl">
+        <div className="music-player spot pointer-events-auto flex items-center gap-2 rounded-full border border-ink-line bg-canvas/90 p-1.5 pr-2 shadow-soft backdrop-blur-xl">
           {/* Play / Pause */}
           <button
             type="button"
             onClick={toggle}
-            aria-label={playing ? 'Pause vedhh' : 'Play vedhh'}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-canvas transition-transform duration-300 ease-expo hover:scale-105"
+            aria-label={playing ? 'Pause ambient music' : 'Play ambient music'}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink text-canvas transition-transform duration-150 ease-out hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
           >
             {playing ? <IconPause width={15} height={15} /> : <IconPlay width={15} height={15} />}
           </button>
 
           {/* Track label + equalizer (drag handle) */}
-          <div className="flex items-center gap-2.5 cursor-grab active:cursor-grabbing">
+          <div className="flex cursor-grab items-center gap-2 active:cursor-grabbing">
             <span className="flex h-7 w-7 items-center justify-center rounded-full border border-ink-line bg-cream text-accent">
               <IconMusic width={14} height={14} />
             </span>
@@ -244,8 +267,8 @@ export default function MusicPlayer() {
           <button
             type="button"
             onClick={close}
-            aria-label="Close vedhh player"
-            className="ml-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-ink-faint transition-colors hover:bg-cream hover:text-ink"
+            aria-label="Collapse music player"
+            className="ml-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-faint transition-colors duration-150 hover:bg-cream hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <IconClose width={14} height={14} />
           </button>

@@ -25,7 +25,7 @@ const COLUMNS = [
     heading: 'Company',
     links: [
       { label: 'About us', href: '/about' },
-      { label: 'Kundali AI', href: '/astrology' },
+      { label: 'Founder', href: '/about#founder' },
       {
         label: 'LinkedIn',
         href: 'https://www.linkedin.com/in/sahil-dadaso-patil/',
@@ -42,13 +42,13 @@ export default function Footer() {
         <span className="mesh-layer mesh-d opacity-70" />
       </div>
 
-      <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-5">
-          <div className="md:col-span-2">
-            <Link href="/" className="flex items-center gap-2.5">
+      <div className="relative mx-auto max-w-6xl px-4 pb-[calc(2rem_+_env(safe-area-inset-bottom))] pt-16 sm:px-6">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-5 md:gap-y-0">
+          <div className="col-span-2 md:col-span-2">
+            <Link href="/" className="flex min-h-11 w-fit items-center gap-2.5" aria-label="Vedhh AI home">
               <img
                 src="/logo.svg"
-                alt="Vedhh AI logo"
+                alt=""
                 width={36}
                 height={36}
                 className="h-9 w-9 rounded-2xl"
@@ -73,20 +73,20 @@ export default function Footer() {
               <h4 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink">
                 {col.heading}
               </h4>
-              <ul className="mt-5 space-y-3">
+              <ul className="mt-4 space-y-1.5">
                 {col.links.map((l) => (
                   <li key={l.label}>
                     <Link
                       href={l.href}
                       {...(l.external ? { target: '_blank', rel: 'noreferrer' } : {})}
-                      className="group inline-flex items-center gap-1 text-sm text-ink-soft transition-colors hover:text-ink"
+                      className="group inline-flex min-h-11 items-center gap-1 py-1 text-sm leading-snug text-ink-soft transition-colors duration-150 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     >
                       {l.label}
                       {l.external && (
                         <IconArrowUpRight
                           width={13}
                           height={13}
-                          className="text-ink-faint transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                          className="text-ink-faint transition-transform duration-150 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                         />
                       )}
                     </Link>

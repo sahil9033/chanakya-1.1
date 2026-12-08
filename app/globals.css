@@ -8,7 +8,7 @@
     --cream: 248 247 251;
     --ink: 17 24 39;
     --ink-soft: 88 96 112;
-    --ink-faint: 148 154 170;
+    --ink-faint: 110 118 136;
     --ink-line: 233 232 240;
     --accent: 124 58 237;
     --accent-deep: 91 33 182;
@@ -18,6 +18,11 @@
     --shadow-soft: 0 1px 2px rgba(17, 24, 39, 0.04), 0 12px 34px -14px rgba(17, 24, 39, 0.12);
     --shadow-lift: 0 2px 4px rgba(17, 24, 39, 0.04), 0 32px 70px -22px rgba(17, 24, 39, 0.20);
     --shadow-glow: 0 0 0 1px rgba(124, 58, 237, 0.14), 0 22px 55px -20px rgba(124, 58, 237, 0.40);
+
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --nav-height: calc(4rem + env(safe-area-inset-top, 0px));
 
     color-scheme: light;
   }
@@ -44,20 +49,43 @@
 
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--nav-height) + 1rem);
+    scrollbar-gutter: stable;
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
   }
 
   body {
+    min-height: 100vh;
     background-color: rgb(var(--canvas));
     color: rgb(var(--ink));
     font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    font-optical-sizing: auto;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    transition: background-color 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-      color 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  button,
+  a,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+
+  button,
+  [role='button'] {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  button:not(:disabled):active,
+  [role='button']:not([aria-disabled='true']):active {
+    scale: 0.97;
   }
 
   ::selection {
@@ -93,16 +121,25 @@
     @apply inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-accent-deep;
   }
 
-  /* Scroll-triggered reveal (GPU: opacity + transform only) */
   .reveal {
-    opacity: 0;
-    transform: translate3d(0, 22px, 0);
-    transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
-      transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .reveal.in-view {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: none;
+  }
+
+  @keyframes popover-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, -4px, 0) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  .popover-enter {
+    transform-origin: top right;
+    animation: popover-in 160ms var(--ease-out) both;
   }
 
   /* Editorial text sheen sweep */
@@ -138,12 +175,14 @@
       transparent 62%
     );
     opacity: 0;
-    transition: opacity 0.4s ease;
+    transition: opacity 0.18s ease;
     pointer-events: none;
     z-index: -1;
   }
-  .spot:hover::before {
-    opacity: 1;
+  @media (hover: hover) and (pointer: fine) {
+    .spot:hover::before {
+      opacity: 1;
+    }
   }
 
   /* Marquee rail with soft edge fade */
@@ -179,7 +218,6 @@
   .mesh-layer {
     position: absolute;
     border-radius: 50%;
-    will-change: transform;
     filter: blur(40px);
   }
   .mesh-a {
@@ -263,6 +301,40 @@
   }
 }
 
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .mesh-layer {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .site-header,
+  .music-player {
+    background-color: rgb(var(--canvas));
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --ink-line: 176 178 191;
+  }
+
+  .dark {
+    --ink-line: 92 96 116;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -282,5 +354,8 @@
     color: rgb(var(--ink));
     background: none;
     -webkit-text-fill-color: currentColor;
+  }
+  .spot::before {
+    display: none;
   }
 }

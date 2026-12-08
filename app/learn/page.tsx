@@ -107,30 +107,32 @@ export default function LearnIndexPage() {
       </section>
 
       {/* Article grid */}
-      <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <section className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {LEARN_ARTICLES.map((a, i) => (
             <Reveal key={a.slug} delay={(i % 3) * 70} className="h-full">
               <Link
                 href={`/learn/${a.slug}`}
-                className="spot group flex h-full flex-col rounded-3xl border border-ink-line bg-canvas p-6 transition-all duration-500 ease-expo hover:border-accent/25 hover:shadow-soft"
+                className="spot group flex h-full min-w-0 flex-col rounded-3xl border border-ink-line bg-canvas p-6 transition-[background-color,border-color,box-shadow] duration-200 ease-out hover:border-accent/30 hover:bg-cream/50 hover:shadow-soft focus-visible:border-accent/40 sm:p-7"
               >
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                   <span className="eyebrow">{a.kicker}</span>
-                  <span className="text-[11px] text-ink-faint">{a.readMinutes} min read</span>
+                  <span className="shrink-0 text-[11px] tabular-nums text-ink-faint">
+                    {a.readMinutes} min read
+                  </span>
                 </div>
-                <h2 className="mt-4 font-serif text-2xl leading-tight tracking-tight text-ink">
+                <h2 className="mt-5 text-balance font-serif text-2xl leading-[1.15] tracking-tight text-ink">
                   {a.title}
                 </h2>
-                <p className="mt-3 flex-1 text-pretty text-sm leading-relaxed text-ink-soft">
+                <p className="mt-4 flex-1 text-pretty text-[15px] leading-7 text-ink-soft">
                   {a.description}
                 </p>
-                <span className="mt-5 inline-flex items-center gap-1.5 text-[13px] font-medium text-accent-deep">
+                <span className="mt-6 inline-flex min-h-10 items-center gap-1.5 text-[13px] font-medium text-accent-deep">
                   Read the guide
                   <IconArrowRight
                     width={15}
                     height={15}
-                    className="transition-transform duration-300 group-hover:translate-x-1"
+                    className="transition-transform duration-200 ease-out group-hover:translate-x-1"
                   />
                 </span>
               </Link>
@@ -145,29 +147,29 @@ export default function LearnIndexPage() {
       </section>
 
       {/* Bridges to the product */}
-      <section className="mx-auto w-full max-w-6xl px-4 pb-20 sm:px-6">
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+      <section className="mx-auto w-full max-w-6xl px-4 pb-20 sm:px-6 sm:pb-24">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {TRACKS.map((t, i) => (
             <Reveal key={t.title} delay={i * 70} className="h-full">
               <Link
                 href={t.href}
-                className="spot group flex h-full flex-col rounded-3xl border border-ink-line bg-cream p-7 transition-all duration-500 ease-expo hover:border-accent/25 hover:shadow-soft"
+                className="spot group flex h-full min-w-0 flex-col rounded-3xl border border-ink-line bg-cream p-6 transition-[background-color,border-color,box-shadow] duration-200 ease-out hover:border-accent/30 hover:bg-canvas hover:shadow-soft focus-visible:border-accent/40 sm:p-7"
               >
-                <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-ink-line bg-canvas text-ink transition-colors duration-500 group-hover:border-accent/30 group-hover:text-accent-deep">
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-ink-line bg-canvas text-ink transition-[border-color,color] duration-200 group-hover:border-accent/30 group-hover:text-accent-deep">
                   <t.Icon width={20} height={20} />
                 </span>
-                <h2 className="mt-5 font-serif text-2xl leading-tight tracking-tight text-ink">
+                <h2 className="mt-5 font-serif text-2xl leading-[1.15] tracking-tight text-ink">
                   {t.title}
                 </h2>
-                <p className="mt-3 flex-1 text-pretty text-sm leading-relaxed text-ink-soft">
+                <p className="mt-4 flex-1 text-pretty text-[15px] leading-7 text-ink-soft">
                   {t.desc}
                 </p>
-                <span className="mt-5 inline-flex items-center gap-1.5 text-[13px] font-medium text-accent-deep">
+                <span className="mt-6 inline-flex min-h-10 items-center gap-1.5 text-[13px] font-medium text-accent-deep">
                   {t.cta}
                   <IconArrowRight
                     width={15}
                     height={15}
-                    className="transition-transform duration-300 group-hover:translate-x-1"
+                    className="transition-transform duration-200 ease-out group-hover:translate-x-1"
                   />
                 </span>
               </Link>
