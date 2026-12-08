@@ -101,21 +101,21 @@ const TREATISE_LENSES = [
 const AI_MODELS = [
   {
     id: 'bolt',
-    name: 'Chanakya Flash',
-    short: 'Flash',
-    desc: 'Sub-second real-time streaming · fast as lightning',
+    name: 'Chanakya — Brief Counsel',
+    short: 'Brief',
+    desc: 'Direct counsel for a quick dilemma',
   },
   {
     id: 'lightning',
-    name: 'Chanakya Swift',
+    name: 'Chanakya — Swift Counsel',
     short: 'Swift',
-    desc: 'Balanced depth and speed for everyday strategy',
+    desc: 'Balanced depth for everyday strategy',
   },
   {
     id: 'super',
-    name: 'Chanakya Deep',
+    name: 'Chanakya — Deep Counsel',
     short: 'Deep',
-    desc: 'Maximum depth and comprehensive strategic reasoning',
+    desc: 'Comprehensive reasoning for a difficult decision',
   },
 ]
 
@@ -612,7 +612,7 @@ function ChatContent() {
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-1.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                NVIDIA NIM
+                Chanakya’s Council
               </span>
               <span className="font-mono text-[10px]">v1.1</span>
             </div>
@@ -679,7 +679,7 @@ function ChatContent() {
 
                 <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[10px] font-medium uppercase tracking-[0.16em] text-ink-soft sm:text-[11px]">
                   <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
-                  <span>Chanakya 1.1</span>
+                  <span>Kautilya’s Chamber</span>
                   <span className="text-ink-faint" aria-hidden="true">·</span>
                   <span>Strategic counsel</span>
                 </div>
@@ -872,7 +872,7 @@ function ChatContent() {
                   {/* Three-model segmented switcher */}
                   <div
                     role="group"
-                    aria-label="Engine model"
+                    aria-label="Counsel depth"
                     className="flex shrink-0 items-center gap-0.5 rounded-full border border-ink-line bg-cream/60 p-0.5"
                   >
                     {AI_MODELS.map((m) => {

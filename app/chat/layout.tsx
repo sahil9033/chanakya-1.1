@@ -5,34 +5,32 @@ const SITE_URL = (
 ).replace(/\/$/, '')
 
 export const metadata: Metadata = {
-  title: 'Ask Chanakya — AI Strategic Counsel',
+  title: 'Consult Chanakya — Strategic Counsel',
   description:
-    'Chat with Chanakya AI — get Arthashastra-grounded strategic counsel, Chanakya Niti psychology, and Upanishadic Viveka for real-world decisions. Powered by NVIDIA NIM.',
+    'Consult Chanakya for Arthashastra-grounded strategic counsel, Chanakya Niti psychology, and Upanishadic discernment in real-world decisions.',
   keywords: [
     'Ask Chanakya',
-    'Chanakya AI chat',
-    'Arthashastra AI',
-    'strategic counsel AI',
-    'ancient wisdom chatbot',
-    'Chanakya chatbot',
-    'AI strategy advisor',
-    'NVIDIA NIM AI',
-    'Kautilya AI',
+    'Chanakya strategic counsel',
+    'Arthashastra',
+    'strategic advice',
+    'ancient wisdom',
+    'Chanakya counsel',
+    'Kautilya',
   ],
   alternates: { canonical: `${SITE_URL}/chat` },
   openGraph: {
     type: 'website',
     url: `${SITE_URL}/chat`,
-    title: 'Ask Chanakya — AI Strategic Counsel — Vedhh AI',
+    title: 'Consult Chanakya — Strategic Counsel',
     description:
-      'Get Arthashastra-grounded strategic advice from Chanakya AI. Powered by NVIDIA NIM.',
-    siteName: 'Vedhh AI',
+      'Get Arthashastra-grounded strategic counsel from Chanakya.',
+    siteName: 'Vedhh',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Ask Chanakya — AI Strategic Counsel — Vedhh AI',
+    title: 'Consult Chanakya — Strategic Counsel',
     description:
-      'Chat with Chanakya AI for strategic, Arthashastra-grounded counsel.',
+      'Receive strategic, Arthashastra-grounded counsel from Chanakya.',
   },
 }
 
