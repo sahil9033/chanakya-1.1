@@ -98,7 +98,8 @@ interface ChartPayload {
   dashas: {
     mahadashas: Array<{ lord: string; start: string; end: string }>
     current: {
-      mahadasha: string; antardasha: string; mahadashaStart: string; mahadashaEnd: string;
+      mahadasha: string; antardasha: string; pratyantardasha?: string;
+      mahadashaStart: string; mahadashaEnd: string;
       antardashaStart: string; antardashaEnd: string; remainingMahadashaYears: number;
     } | null
     upcoming: Array<{ mahadasha: string; antardasha: string; start: string; end: string }>
@@ -325,6 +326,7 @@ export default function KundaliPage() {
   const [lat, setLat] = useState<string>('')
   const [lon, setLon] = useState<string>('')
   const [timezone, setTimezone] = useState('Asia/Kolkata')
+  const [gender, setGender] = useState<'male' | 'female' | ''>('')
   const [remoteResults, setRemoteResults] = useState<PlaceResult[]>([])
   const [showList, setShowList] = useState(false)
   const [searching, setSearching] = useState(false)
@@ -405,6 +407,7 @@ export default function KundaliPage() {
           latitude: parseFloat(lat),
           longitude: parseFloat(lon),
           timezone,
+          gender: gender || undefined,
         }),
       })
       const data = await res.json()
@@ -551,17 +554,26 @@ export default function KundaliPage() {
                         />
                       </Field>
 
-                      <div className="sm:col-span-2">
-                        <Field label="Timezone">
-                          <input
-                            type="text"
-                            value={timezone}
-                            onChange={(e) => setTimezone(e.target.value)}
-                            placeholder="Asia/Kolkata"
-                            className={inputClass}
-                          />
-                        </Field>
-                      </div>
+                      <Field label="Gender (for marriage reading)">
+                        <select
+                          value={gender}
+                          onChange={(e) => setGender(e.target.value as 'male' | 'female' | '')}
+                          className={inputClass}
+                        >
+                          <option value="">Prefer not to say</option>
+                          <option value="male">Male</option>
+                          <option value="female">Female</option>
+                        </select>
+                      </Field>
+                      <Field label="Timezone">
+                        <input
+                          type="text"
+                          value={timezone}
+                          onChange={(e) => setTimezone(e.target.value)}
+                          placeholder="Asia/Kolkata"
+                          className={inputClass}
+                        />
+                      </Field>
                     </div>
 
                     <p className="mt-3 text-[12px] leading-relaxed text-ink-faint">
@@ -651,9 +663,12 @@ export default function KundaliPage() {
                       <div className="mt-3 break-words font-serif text-3xl leading-none tracking-tight text-ink [overflow-wrap:anywhere]">
                         {chart.dashas.current.mahadasha}
                         <span className="text-ink-faint"> / {chart.dashas.current.antardasha}</span>
+                        {chart.dashas.current.pratyantardasha && (
+                          <span className="text-ink-faint"> / {chart.dashas.current.pratyantardasha}</span>
+                        )}
                       </div>
                       <div className="mt-2 break-words text-xs text-ink-faint [overflow-wrap:anywhere]">
-                        {chart.dashas.current.remainingMahadashaYears.toFixed(1)} yrs of Mahadasha remain
+                        Maha / Antar / Pratyantar · {chart.dashas.current.remainingMahadashaYears.toFixed(1)} yrs of Mahadasha remain
                       </div>
                     </>
                   ) : (

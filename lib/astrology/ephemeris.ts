@@ -53,7 +53,7 @@ const BODY_MAP: Record<string, string> = {
   Saturn: 'Saturn',
 }
 
-function tropicalLongitude(body: string, date: Date): number {
+export function tropicalLongitude(body: string, date: Date): number {
   const vec = Astronomy.GeoVector((BODY_MAP[body] ?? body) as Astronomy.Body, date, true)
   const eco = Astronomy.Ecliptic(vec)
   return ((eco.elon % 360) + 360) % 360

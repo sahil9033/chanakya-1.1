@@ -120,12 +120,59 @@ export const DEBILITATION: Partial<Record<PlanetKey, number>> = {
   Saturn: 1,
 }
 
-// Combustion orbs (degrees from Sun) — planet considered combust within
-export const COMBUSTION_ORBS: Record<string, number> = {
-  Moon: 12,
-  Mars: 17,
-  Mercury: 14, // 12 if retrograde
-  Jupiter: 11,
-  Venus: 9, // 8 if retrograde
-  Saturn: 15,
+// Exaltation degree-within-sign (spec §7) — kept for accurate reference;
+// the sign itself is what drives the dignity label.
+export const EXALTATION_DEGREE: Partial<Record<PlanetKey, number>> = {
+  Sun: 10,
+  Moon: 3,
+  Mars: 28,
+  Mercury: 15,
+  Jupiter: 5,
+  Venus: 27,
+  Saturn: 20,
+}
+
+/**
+ * Combustion orbs (spec §8): angular distance from the Sun (shortest arc) below
+ * which the planet is considered combust. Where retrograde changes the orb,
+ * `retro` overrides `direct`.
+ */
+export const COMBUSTION_ORBS: Record<string, { direct: number; retro?: number }> = {
+  Moon: { direct: 12 },
+  Mars: { direct: 17 },
+  Mercury: { direct: 14, retro: 12 },
+  Jupiter: { direct: 11 },
+  Venus: { direct: 10, retro: 8 },
+  Saturn: { direct: 15 },
+}
+
+// Natural friendships (spec §7) — planet key -> planets it counts as friends.
+export const NATURAL_FRIENDS: Partial<Record<PlanetKey, PlanetKey[]>> = {
+  Sun: ['Moon', 'Mars', 'Jupiter'],
+  Moon: ['Sun', 'Mercury'],
+  Mars: ['Sun', 'Moon', 'Jupiter'],
+  Mercury: ['Sun', 'Venus'],
+  Jupiter: ['Sun', 'Moon', 'Mars'],
+  Venus: ['Mercury', 'Saturn'],
+  Saturn: ['Mercury', 'Venus'],
+}
+
+// Classical (Parashari) natural enmities, consistent with the friend table above.
+export const NATURAL_ENEMIES: Partial<Record<PlanetKey, PlanetKey[]>> = {
+  Sun: ['Venus', 'Saturn'],
+  Moon: [],
+  Mars: ['Mercury'],
+  Mercury: ['Moon'],
+  Jupiter: ['Mercury', 'Venus'],
+  Venus: ['Sun', 'Moon'],
+  Saturn: ['Sun', 'Moon', 'Mars'],
+}
+
+/** Friend / enemy / neutral relationship of a planet toward a rashi lord. */
+export function naturalRelation(planet: PlanetKey, lord: string): 'friendly' | 'enemy' | 'neutral' {
+  if (planet === lord) return 'neutral'
+  const asKey = lord as PlanetKey
+  if ((NATURAL_FRIENDS[planet] ?? []).includes(asKey)) return 'friendly'
+  if ((NATURAL_ENEMIES[planet] ?? []).includes(asKey)) return 'enemy'
+  return 'neutral'
 }

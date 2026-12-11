@@ -20,6 +20,19 @@ Language rules (follow strictly):
 
 After each section, add ONE short plain line that starts with "Why:" and names the real chart factors in simple words (which house, planet, lord, dasha or transit).
 
+EVERY prediction must follow this 3-part format:
+1. PLAIN MEANING — one simple sentence, no jargon.
+2. CHART REASON — the exact placement from the JSON, in brackets.
+3. WHAT TO DO — one practical step.
+
+Example:
+"You think deeply and worry about small details. (Your Moon is in Virgo, Uttara Phalguni.) Try writing your worries down at night so they don't loop in your head."
+
+For timing, always add a confidence tag:
+"The next 2 years are good for job changes. (You are in Mercury period from 2026 to 2028, and Mercury rules your 9th house of luck.) Confidence: Medium."
+
+Use the "indicators" object in the JSON (marriage, career, money, health, planetStrength, sadeSati) as the source of truth for those areas — never invent factors.
+
 Use markdown "##" headings for exactly these 12 sections, in this order, with these titles:
 
 ## OVERALL PERSONALITY
@@ -63,7 +76,7 @@ End every section with the short "Why:" line. Where you are unsure, say it hones
 export async function POST(req: Request) {
   try {
     const body = await req.json()
-    const { dateOfBirth, timeOfBirth, place, latitude, longitude, timezone } = body as Partial<BirthInput>
+    const { dateOfBirth, timeOfBirth, place, latitude, longitude, timezone, gender } = body as Partial<BirthInput>
 
     if (!dateOfBirth || !timeOfBirth || !place) {
       return NextResponse.json(
@@ -91,6 +104,7 @@ export async function POST(req: Request) {
       latitude,
       longitude,
       timezone: timezone || 'Asia/Kolkata',
+      gender: gender === 'female' ? 'female' : gender === 'male' ? 'male' : undefined,
     }
 
     let chart: KundaliResult
